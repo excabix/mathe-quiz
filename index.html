@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Training: Potenzen & Prozent</title>
+<style>
+:root{
+  --bg:#0e1116; --panel:#171b23; --panel2:#1e2430; --line:#2b3342; --txt:#e8ecf3; --mut:#93a0b5;
+  --acc:#7cf0b5; --acc2:#5ac8fa; --bad:#ff6b6b; --good:#5be38f; --warn:#ffcf5c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 80% -10%,#1b2a3a55,transparent),var(--bg)}
+header{display:flex;align-items:center;gap:1rem;padding:.9rem 1.2rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0;letter-spacing:.02em}
+header h1 b{color:var(--acc)}
+nav{margin-left:auto;display:flex;gap:.4rem}
+nav button{background:transparent;color:var(--mut);border:1px solid var(--line);padding:.45rem .9rem;border-radius:999px;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--acc);color:#07140d;border-color:var(--acc);font-weight:600}
+main{max-width:860px;margin:0 auto;padding:1.2rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem 1.3rem;margin-bottom:1rem}
+h2{margin:.1rem 0 .8rem;font-size:1.25rem}
+h3{margin:.2rem 0 .5rem;font-size:1.02rem;color:var(--acc2)}
+.mut{color:var(--mut)}
+.hidden{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:.55rem .85rem;border-radius:12px;cursor:pointer;font-size:.95rem;user-select:none}
+.chip.on{border-color:var(--acc);background:#16322a;color:var(--acc)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.btn{background:var(--acc);color:#07140d;border:0;padding:.7rem 1.3rem;border-radius:12px;font-weight:700;font-size:1rem;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:.4rem .8rem;font-size:.9rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:var(--panel2);color:var(--mut);border:0;padding:.5rem .9rem;cursor:pointer}
+.seg button.on{background:var(--acc2);color:#04131c;font-weight:700}
+label.tg{display:flex;gap:.5rem;align-items:center;cursor:pointer;color:var(--mut)}
+/* Quiz */
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--mut);font-size:.92rem}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:.5rem 0 1rem}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));width:0;transition:width .3s}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);padding:.15rem .6rem;border-radius:99px;font-size:.82rem;color:var(--acc2)}
+.prompt{font-size:1.05rem;color:var(--mut);margin-top:.5rem}
+.expr{font-size:clamp(1.5rem,5.2vw,2.3rem);margin:.3em 0 .9em;line-height:2;overflow-x:auto;overflow-y:hidden;padding:.1em 0}
+.prompt+.prompt{margin-top:.2rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--panel2);border:1.5px solid var(--line);color:var(--txt);border-radius:14px;padding:.8rem 1rem;cursor:pointer;font-size:clamp(1.15rem,3.6vw,1.5rem);min-height:4.2rem;line-height:1.9}
+.opt:hover:not(:disabled){border-color:var(--acc2)}
+.opt .k{flex:none;width:1.7rem;height:1.7rem;border-radius:8px;background:#0e1116;color:var(--mut);font-size:.85rem;display:grid;place-items:center;border:1px solid var(--line)}
+.opt .t{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.opt.good{border-color:var(--good);background:#12301f}
+.opt.bad{border-color:var(--bad);background:#341819;opacity:.85}
+.opt:disabled{cursor:default}
+.box{border-radius:12px;padding:.8rem 1rem;margin-top:1rem;font-size:1rem;line-height:1.55}
+.box.hint{background:#2a2410;border:1px solid #6b5a1f;color:#ffe9a8}
+.box.ok{background:#12301f;border:1px solid #2e7a4c}
+.box.no{background:#341819;border:1px solid #7a2e30}
+.box.exp{background:var(--panel2);border:1px solid var(--line)}
+.box b{color:#fff}
+/* Mathe-Darstellung */
+sup{font-size:.62em;line-height:0;position:relative;top:-.62em;vertical-align:baseline;margin-left:.04em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;align-items:center;margin:0 .18em;line-height:1.3;text-align:center}
+.frac>span:first-child{border-bottom:.07em solid currentColor;padding:0 .25em .04em}
+.frac>span:last-child{padding:.04em .25em 0}
+.lp,.rp{font-size:2.1em;font-weight:200;line-height:0;vertical-align:-.1em;margin:0 .03em}
+.root{white-space:nowrap}
+.root .ri{font-size:.55em;top:-.95em;margin-right:-.2em;margin-left:0}
+.root .rs{font-size:1.05em}
+.root .rad{border-top:.07em solid currentColor;padding:0 .12em;margin-left:-.02em}
+.sym{color:var(--acc)}
+/* Ergebnis */
+.big{font-size:3rem;font-weight:800;color:var(--acc);line-height:1}
+.tb{display:grid;grid-template-columns:minmax(120px,220px) 1fr 3.4rem;gap:.6rem;align-items:center;margin:.45rem 0;font-size:.95rem}
+.tb .b{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.tb .b i{display:block;height:100%}
+/* Lernzettel */
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:720px){.learn{grid-template-columns:1fr}}
+.learn .card{margin:0}
+.rule{background:var(--panel2);border-radius:10px;padding:.55rem .8rem;margin:.45rem 0;font-size:1.15rem;line-height:2}
+.rule small{display:block;color:var(--mut);font-size:.82rem;line-height:1.3;margin-top:-.3rem;margin-bottom:.3rem}
+.warn li{margin:.35rem 0;line-height:1.9}
+.warn{padding-left:1.1rem;margin:.3rem 0}
+.warn .no{color:var(--bad)} .warn .yes{color:var(--good)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+.les{text-align:left;background:var(--panel2);border:1.5px solid var(--line);color:var(--txt);border-radius:14px;padding:.8rem 1rem;cursor:pointer;font-size:1rem;line-height:1.35}
+.les:hover{border-color:var(--acc2)}
+.les .n{color:var(--acc2);font-size:.82rem;display:block}
+.les .st{display:block;font-size:.82rem;color:var(--mut);margin-top:.25rem}
+.les.done{border-color:#2e7a4c}.les.done .st{color:var(--good)}
+.lesson p{line-height:1.7;margin:.6rem 0}
+.lesson .rule{font-size:1.3rem}
+.ex{background:#101a2b;border:1px solid #27406b;border-radius:12px;padding:.7rem 1rem;margin:.8rem 0;line-height:2}
+.ex>div{margin-top:.2rem;font-size:1.1rem}
+details.think{background:var(--panel2);border:1px dashed var(--acc2);border-radius:12px;padding:.6rem 1rem;margin:.8rem 0}
+details.think summary{cursor:pointer;color:var(--acc2);font-weight:600}
+details.think>div{margin-top:.5rem;line-height:1.9;font-size:1.1rem}
+.vid{background:#1a1420;border:1px solid #5a3a6b;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0}
+.vh{color:#e6c8ff;font-size:.95rem;margin-bottom:.6rem;line-height:1.5}
+.vtabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
+.vt{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;font-size:.85rem;cursor:pointer}
+.vt.on{background:#b57cff;color:#150a22;border-color:#b57cff;font-weight:600}
+.vframe{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vplay{position:absolute;inset:0;width:100%;height:100%;border:0;background-size:cover;background-position:center;cursor:pointer}
+.vplay span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4.2rem;height:3rem;border-radius:12px;background:#f00c;color:#fff;font-size:1.6rem;display:grid;place-items:center}
+.vlink{display:inline-block;margin-top:.5rem;color:#d9b3ff;font-size:.9rem}
+.lnav{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+footer{text-align:center;color:var(--mut);font-size:.82rem;padding:1rem}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 .35rem;font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mathe-Training <b>Potenzen &amp; Prozent</b></h1>
+  <nav>
+    <button id="tabLesson" class="on">💡 1. Verstehen &amp; Üben</button>
+    <button id="tabQuiz">❓ 2. Quiz</button>
+    <button id="tabLearn">📝 3. Lernzettel</button>
+  </nav>
+</header>
+<main>
+  <!-- Start -->
+  <section id="lessonView"></section>
+  <section id="setup" class="hidden">
+    <div class="card">
+      <h2>Was willst du üben?</h2>
+      <div class="chips" id="topicChips"></div>
+      <div class="row">
+        <button class="btn sec sm" id="allOn">Alle</button>
+        <button class="btn sec sm" id="allOff">Keine</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Einstellungen</h2>
+      <div class="row" style="margin-top:0">
+        <span class="mut">Anzahl Aufgaben:</span>
+        <div class="seg" id="countSeg">
+          <button data-n="10">10</button><button data-n="20" class="on">20</button><button data-n="40">40</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="tg"><input type="checkbox" id="examMode"> Prüfungsmodus (keine Tipps, nur 1 Versuch)</label>
+      </div>
+      <div class="row">
+        <button class="btn" id="startBtn">Los geht's</button>
+      </div>
+      <p class="mut" style="margin:.9rem 0 0;font-size:.9rem">Tasten: <kbd>1</kbd>–<kbd>4</kbd> Antwort wählen, <kbd>H</kbd> Tipp, <kbd>Enter</kbd> weiter.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="top"><span id="qNum"></span><span id="qScore"></span></div>
+      <div class="bar"><i id="qBar"></i></div>
+      <span class="tag" id="qTopic"></span>
+      <div id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <div id="qFeed"></div>
+      <div class="row">
+        <button class="btn sec sm" id="hintBtn">Tipp</button>
+        <button class="btn" id="nextBtn" style="margin-left:auto" disabled>Weiter</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:0"><button class="btn sec sm" id="quitBtn">Abbrechen</button></div>
+  </section>
+
+  <!-- Ergebnis -->
+  <section id="result" class="hidden">
+    <div class="card">
+      <h2>Ergebnis</h2>
+      <div class="big" id="rPct"></div>
+      <p id="rMsg" class="mut"></p>
+      <h3>Nach Themen</h3>
+      <div id="rTopics"></div>
+      <div class="row">
+        <button class="btn" id="againBtn">Nochmal</button>
+        <button class="btn sec" id="weakBtn">Nur schwache Themen</button>
+        <button class="btn sec" id="menuBtn">Zum Menü</button>
+        <button class="btn hidden" id="nextLessonBtn">Nächste Lektion</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lernzettel -->
+  <section id="learnView" class="hidden"></section>
+</main>
+<footer>Zufallsaufgaben: bei jedem Start andere Zahlen.</footer>
+
+<script>
+/* ================= Hilfsfunktionen ================= */
+const MINUS='−';
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+
+function fmtNum(x,dec){
+  let s=(+x).toFixed(dec==null?10:dec);
+  if(dec==null)s=s.replace(/\.?0+$/,'');
+  if(s==='-0'||s==='-0.00')s=s.slice(1);
+  const neg=s[0]==='-'; if(neg)s=s.slice(1);
+  let [i,d]=s.split('.');
+  if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return (neg?MINUS:'')+i+(d?','+d:'');
+}
+const expS=e=>typeof e==='string'?e:(e<0?MINUS+(-e):String(e));
+const sup=e=>`<sup>${expS(e)}</sup>`;
+const frac=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const parF=(inner,e)=>`<span class="lp">(</span>${inner}<span class="rp">)</span>${e!=null?sup(e):''}`;
+const par=(inner,e)=>`(${inner})${e!=null?sup(e):''}`;
+const root=(idx,rad)=>`<span class="root">${idx&&idx!==2?`<sup class="ri">${idx}</sup>`:''}<span class="rs">√</span><span class="rad">${rad}</span></span>`;
+const pwS=(b,e)=>e===0?'1':(e===1?String(b):b+sup(expS(e)));
+const sciS=(p,e)=>fmtNum(p)+'·10'+sup(expS(e));
+const qq=(prompt,expr)=>`<div class="prompt">${prompt}</div><div class="expr">${expr}</div>`;
+const qp=t=>`<div class="prompt" style="font-size:1.25rem;color:var(--txt);line-height:1.5;margin:.7rem 0 1.1rem">${t}</div>`;
+
+/* Brüche (exakt) */
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;return {n:n/g,d:d/g};};
+const fMul=(a,b)=>fr(a.n*b.n,a.d*b.d), fAdd=(a,b)=>fr(a.n*b.d+b.n*a.d,a.d*b.d);
+const fSub=(a,b)=>fAdd(a,{n:-b.n,d:b.d}), fInv=a=>fr(a.d,a.n), fDiv=(a,b)=>fMul(a,fInv(b));
+const frS=f=>f.d===1?fmtNum(f.n):(f.n<0?MINUS:'')+frac(String(Math.abs(f.n)),String(f.d));
+
+/* Monome: {c: Zahl, v: {a:2,b:-3}} */
+const M=(c,v={})=>({c,v:{...v}});
+const cloneM=m=>({c:m.c,v:{...m.v}});
+const clean=m=>{for(const k in m.v)if(m.v[k]===0)delete m.v[k];return m;};
+const mulM=(a,b)=>{const v={...a.v};for(const k in b.v)v[k]=(v[k]||0)+b.v[k];return clean({c:a.c*b.c,v});};
+const divM=(a,b)=>{const v={...a.v};for(const k in b.v)v[k]=(v[k]||0)-b.v[k];return clean({c:a.c/b.c,v});};
+const powM=(a,n)=>{const v={};for(const k in a.v)v[k]=a.v[k]*n;return {c:Math.pow(a.c,n),v};};
+const keysOf=m=>Object.keys(m.v).filter(k=>m.v[k]!==0).sort((p,q)=>(p==='10'?'~':p)<(q==='10'?'~':q)?-1:1);
+const varStr=(k,e)=>k+(e!==1?sup(expS(e)):'');
+function build(coef,vars){
+  if(!vars.length)return fmtNum(coef);
+  const vs=vars.map(([k,e])=>varStr(k,e)).join('');
+  if(vars[0][0]==='10')return coef===1?vs:fmtNum(coef)+'·'+vs;
+  return coef===1?vs:fmtNum(coef)+vs;
+}
+function monoS(m){
+  const v=keysOf(m).map(k=>[k,m.v[k]]);
+  return m.c<0?MINUS+build(-m.c,v):build(m.c,v);
+}
+function monoFrac(m,o={}){
+  const ks=keysOf(m);
+  const pos=ks.filter(k=>m.v[k]>0).map(k=>[k,m.v[k]]);
+  const neg=ks.filter(k=>m.v[k]<0).map(k=>[k,-m.v[k]]);
+  if(!neg.length&&!o.cDen)return monoS(m);
+  const c=Math.abs(m.c), sg=m.c<0?MINUS:'';
+  return sg+frac(build(o.cDen?1:c,pos),build(o.cDen?c:1,neg));
+}
+function polyS(ts){
+  return ts.map((t,i)=>{
+    const body=monoS({c:Math.abs(t.c),v:t.v}), neg=t.c<0;
+    return i===0?(neg?MINUS:'')+body:' '+(neg?MINUS:'+')+' '+body;
+  }).join('');
+}
+const lin=(a,b)=>{
+  let s=a===0?'':(a===1?'n':a===-1?MINUS+'n':expS(a)+'n');
+  if(a===0)return expS(b);
+  if(b>0)s+='+'+b; else if(b<0)s+=MINUS+(-b);
+  return s;
+};
+
+/* Frage bauen: richtige + 3 falsche, alle verschieden */
+function Q(topic,q,correct,wrongs,hint,explain){
+  const seen=new Set([correct]),w=[];
+  for(const x of wrongs){if(x!=null&&!seen.has(x)){seen.add(x);w.push(x);}}
+  if(w.length<3)return null;
+  const opts=shuffle([correct,...shuffle(w).slice(0,3)]);
+  return {topic,q,opts,ans:opts.indexOf(correct),hint,explain};
+}
+
+/* ================= Aufgaben: Zehnerpotenzen ================= */
+function gZehnerAus(){
+  const a=pick([3,2.78,0.2,6,3.5,5.3,4.2,7.5,1.6,9,8.4,2.5]), n=pick([-5,-4,-3,-2,-1,2,3,4,5,6]);
+  const val=a*Math.pow(10,n), c=fmtNum(val);
+  const wr=[val*10,val/10,a*Math.pow(10,-n),val*100,val/100].map(x=>fmtNum(x));
+  return Q('zehner',qq('Schreibe ausführlich.',sciS(a,n)),c,wr,
+    '10<sup>n</sup> heißt: Das Komma wandert um n Stellen. Positiver Exponent → nach <b>rechts</b>, negativer → nach <b>links</b>. Wie viele Stellen sind es hier?',
+    `${sciS(a,n)}: Komma um ${Math.abs(n)} Stelle(n) nach ${n>0?'rechts':'links'} → <b>${c}</b>`);
+}
+function gAlsZehner(){
+  const man=pick(['2,74','3,32','8,25','3','3,14','1,5','4,7','6,02','5','7,1']), n=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]);
+  const x=parseFloat(man.replace(',','.'))*Math.pow(10,n);
+  const c=man+'·10'+sup(expS(n));
+  const wr=[n+1,n-1,-n,n+2,n-2].map(e=>man+'·10'+sup(expS(e)));
+  return Q('zehner',qq('Schreibe als Zehnerpotenz (Form a·10<sup>n</sup> mit 1 ≤ a &lt; 10).',fmtNum(x)),c,wr,
+    'Setze das Komma so, dass vor dem Komma genau eine Ziffer (nicht 0) steht. Wie viele Stellen bist du gewandert? Große Zahl (Komma nach links gewandert) → positiver Exponent, kleine Zahl → negativer.',
+    `Komma um ${Math.abs(n)} Stelle(n) nach ${n>0?'links':'rechts'} → <b>${c}</b>`);
+}
+function norm(p,e){p=+p.toFixed(8);while(p>=10){p=+(p/10).toFixed(8);e++;}while(p<1){p=+(p*10).toFixed(8);e--;}return [p,e];}
+function gZehnerRechnen(){
+  const t=pick(['mul','div','pow']);
+  const nz=()=>pick([-4,-3,-2,-1,2,3,4,5,6,7]);
+  const hint='Rechne <b>getrennt</b>: erst die Vorfaktoren, dann die Zehnerpotenzen (Mal → Exponenten addieren, Geteilt → subtrahieren, Hoch → multiplizieren). Zum Schluss so schieben, dass der Vorfaktor zwischen 1 und 10 liegt.';
+  const pre='Berechne und schreibe in der Form a·10<sup>n</sup> mit 1 ≤ a &lt; 10.';
+  if(t==='mul'){
+    const a=pick([2,3,4,5,6,7,1.5,2.5,3.5]),b=pick([2,3,4,5,6,7,1.5,2.5,3.5]),m=nz(),n=nz();
+    const [p,e]=norm(a*b,m+n);
+    const wr=[sciS(p,e+1),sciS(p,e-1),sciS(p,m-n),sciS(p,m*n),sciS(norm(a+b,m+n)[0],norm(a+b,m+n)[1])];
+    return Q('zehner',qq(pre,`(${sciS(a,m)})·(${sciS(b,n)})`),sciS(p,e),wr,hint,
+      `(${fmtNum(a)}·${fmtNum(b)})·10<sup>${expS(m)}+${n<0?'('+expS(n)+')':n}</sup> = ${fmtNum(a*b)}·10<sup>${expS(m+n)}</sup> → <b>${sciS(p,e)}</b>`);
+  }
+  if(t==='div'){
+    const a=rnd(1,9),b=pick([2,4,5,8]),m=nz(),n=nz();
+    const [p,e]=norm(a/b,m-n);
+    const wr=[sciS(p,e+1),sciS(p,e-1),sciS(p,m+n),sciS(norm(a*b,m-n)[0],norm(a*b,m-n)[1])];
+    return Q('zehner',qq(pre,`(${sciS(a,m)}):(${sciS(b,n)})`),sciS(p,e),wr,hint,
+      `${fmtNum(a)}:${b} = ${fmtNum(a/b)} und 10<sup>${expS(m)}</sup>:10<sup>${expS(n)}</sup> = 10<sup>${expS(m-n)}</sup> → <b>${sciS(p,e)}</b>`);
+  }
+  const a=pick([2,3,4,5,6,7,1.5,2.5]),m=pick([-3,-2,-1,2,3,4,5,6]),k=2;
+  const [p,e]=norm(Math.pow(a,k),m*k);
+  const wr=[sciS(a,m*k),sciS(p,e-m*(k-1)),sciS(p,e+1),sciS(p,e-1)];
+  return Q('zehner',qq(pre,`(${sciS(a,m)})${sup(k)}`),sciS(p,e),wr,hint,
+    `Beides quadrieren: ${fmtNum(a)}² = ${fmtNum(a*a)}, (10<sup>${expS(m)}</sup>)² = 10<sup>${expS(m*2)}</sup> → <b>${sciS(p,e)}</b>`);
+}
+
+/* ================= Potenzen berechnen ================= */
+function gDezPow(){
+  const b=pick([0.2,0.3,0.4,0.5,1.1,1.2,1.5,2.5,3.1,0.1]),n=pick([2,3]);
+  const v=Math.pow(b,n);
+  const wr=[b*n,v*10,v/10,Math.pow(b,n+1),Math.pow(b,n-1)].map(x=>fmtNum(x));
+  return Q('berechnen',qq('Berechne.',fmtNum(b)+sup(n)),fmtNum(v),wr,
+    'Hochzahl heißt: Die Basis wird so oft mit sich selbst multipliziert. Bei Kommazahlen: erst ohne Komma rechnen, dann Nachkommastellen zählen (Stellen mal Hochzahl).',
+    `${fmtNum(b)}${sup(n)} = ${Array(n).fill(fmtNum(b)).join('·')} = <b>${fmtNum(v)}</b>`);
+}
+function gNegBase(){
+  const b=pick([2,3,4,5]),n=pick([3,4,5]);
+  const v=Math.pow(-b,n);
+  const wr=[-v,b*n,-b*n,Math.pow(-b,n-1),Math.pow(b,n+1)].map(x=>fmtNum(x));
+  return Q('berechnen',qq('Berechne.',`(${MINUS}${b})${sup(n)}`),fmtNum(v),wr,
+    'Wie oft kommt der Faktor (−b) vor? Minus mal Minus = Plus. Was passiert bei einer geraden, was bei einer ungeraden Anzahl an Minuszeichen?',
+    `(${MINUS}${b})${sup(n)} = ${n} Faktoren ${MINUS}${b} → ${n%2?'ungerade Anzahl Minus → negativ':'gerade Anzahl Minus → positiv'}: <b>${fmtNum(v)}</b>`);
+}
+function gProdPow(){
+  const [a,b]=pick([[2,3],[2,5],[3,4],[4,5],[2,7]]),m=pick([2,3]);
+  const v=Math.pow(a*b,m);
+  const wr=[Math.pow(a+b,m),Math.pow(a*b,2*m),a*b*m,Math.pow(a,m)+Math.pow(b,m)].map(x=>fmtNum(x));
+  return Q('berechnen',qq('Berechne.',`${a}${sup(m)}·${b}${sup(m)}`),fmtNum(v),wr,
+    'Gleiche Hochzahl bei verschiedenen Basen: aⁿ·bⁿ = (a·b)ⁿ. Dann erst das Produkt der Basen, danach hoch.',
+    `${a}${sup(m)}·${b}${sup(m)} = (${a}·${b})${sup(m)} = ${a*b}${sup(m)} = <b>${fmtNum(v)}</b>`);
+}
+function gFracPow(){
+  const [p,q]=pick([[2,3],[1,5],[5,8],[3,4],[3,10],[9,10],[2,5],[3,7],[4,5],[1,3]]);
+  const n=pick([2,3,-1,-2,-2,-3]),k=Math.abs(n);
+  const cor=n>0?fr(Math.pow(p,n),Math.pow(q,n)):fr(Math.pow(q,k),Math.pow(p,k));
+  const wr=n>0?[fr(Math.pow(p,n),q),fr(p,Math.pow(q,n)),fr(Math.pow(q,n),Math.pow(p,n)),fr(p*n,q*n+1)]
+              :[fr(Math.pow(p,k),Math.pow(q,k)),fr(Math.pow(q,k),p),fr(q,Math.pow(p,k)),fr(-Math.pow(q,k),Math.pow(p,k))];
+  return Q('berechnen',qq('Berechne.',parF(frac(p,q),n)),frS(cor),wr.map(frS),
+    n>0?'Bei einem Bruch wird <b>Zähler und Nenner</b> hoch genommen.':'Negativer Exponent bei einem Bruch: <b>Kehrwert</b> bilden (Zähler und Nenner tauschen), dann mit der positiven Hochzahl rechnen.',
+    n>0?`(${p}/${q})${sup(n)} = ${p}${sup(n)}/${q}${sup(n)} = <b>${frS(cor)}</b>`:`(${p}/${q})${sup(n)} = (${q}/${p})${sup(k)} = <b>${frS(cor)}</b>`);
+}
+function gAlsPotenz(){
+  let b,n,shown,c;
+  if(Math.random()<.2){ // 0,001 = 10^-3
+    n=rnd(2,5);b=10;shown=fmtNum(Math.pow(10,-n));c=`10${sup(-n)}`;
+  } else {
+    b=pick([2,3,5,6,7,10]);
+    n={2:rnd(5,11),3:rnd(3,6),5:rnd(3,5),6:rnd(3,4),7:rnd(3,4),10:rnd(2,6)}[b];
+    shown=fmtNum(Math.pow(b,n));c=`${b}${sup(n)}`;
+  }
+  const wr=[`${b}${sup(n+(n<0?-1:1))}`,`${b}${sup(n+(n<0?1:-1))}`,`${n<0?(-n):n}${sup(b)}`,`${b}${sup(-n)}`,`${b+1}${sup(n)}`];
+  return Q('berechnen',qq('Schreibe als Potenz (ganze Basis, so klein wie möglich).',shown),c,wr,
+    n<0?'Kleine Zahl wie 0,001: Wie oft musst du durch 10 teilen? Das ist der negative Exponent.':'Teile die Zahl immer wieder durch die Basis, bis 1 herauskommt. Wie oft musstest du teilen? Das ist die Hochzahl.',
+    `<b>${c}</b> (Probe: ${shown})`);
+}
+function gFalle(){
+  const b=pick([2,3,4,5]),k=pick([2,4]),paren=Math.random()<.5;
+  const v=paren?Math.pow(-b,k):-Math.pow(b,k);
+  const wr=[-v,b*k,-b*k,Math.pow(b,k)*2].map(x=>fmtNum(x));
+  return Q('berechnen',qq('Berechne.',paren?`(${MINUS}${b})${sup(k)}`:`${MINUS}${b}${sup(k)}`),fmtNum(v),wr,
+    'Fall-Alarm! Schau genau, worauf sich die Hochzahl bezieht: Steht die Klammer um das Minus, oder nicht? Punkt vor Strich: Potenz zuerst!',
+    paren?`Klammer: das Minus wird mit potenziert → (${MINUS}${b})${sup(k)} = <b>${fmtNum(v)}</b>`:`Ohne Klammer: erst ${b}${sup(k)} = ${Math.pow(b,k)}, dann das Minus davor → <b>${fmtNum(v)}</b>`);
+}
+
+/* ================= Negative Exponenten ================= */
+function mutants(m,withC){
+  const out=[],ks=keysOf(m);
+  const inv=cloneM(m);ks.forEach(k=>inv.v[k]=-m.v[k]);out.push([inv,{}]);
+  ks.forEach(k=>{const t=cloneM(m);t.v[k]=-m.v[k];out.push([t,{}]);});
+  if(withC&&Math.abs(m.c)>1)out.push([m,{cDen:true}]);
+  ks.forEach(k=>{
+    const s=Math.sign(m.v[k]);
+    const t=cloneM(m);t.v[k]+=s;out.push([t,{}]);
+    const u=cloneM(m);u.v[k]-=s;if(u.v[k]!==0)out.push([u,{}]);
+    const w=cloneM(m);w.v[k]+=2*s;out.push([w,{}]);
+  });
+  return out;
+}
+function randSignedMono(){
+  if(Math.random()<.15){return M(pick([2,3,5,7,9]),{'10':-pick([2,3,4,5])});}
+  const ks=shuffle(['a','b','c','x','y','z']).slice(0,rnd(1,3));
+  const v={};ks.forEach(k=>v[k]=pick([-5,-4,-3,-2,-1,1,2,3,4,5]));
+  return M(pick([1,1,2,3,5,7,9]),v);
+}
+function gPosExp(){
+  let m;do{m=randSignedMono();}while(!keysOf(m).some(k=>m.v[k]<0));
+  const wr=mutants(m,true).map(([t,o])=>monoFrac(t,o));
+  return Q('negativ',qq('Schreibe mit positiven Exponenten.',monoS(m)),monoFrac(m),wr,
+    'Regel: a<sup>−n</sup> = 1/aⁿ. Ein Faktor mit negativem Exponent wandert über den Bruchstrich und bekommt dort einen <b>positiven</b> Exponenten. Die Zahl davor bleibt, wo sie ist!',
+    `Negative Exponenten wandern in den Nenner: ${monoS(m)} = <b>${monoFrac(m)}</b>`);
+}
+function gOhneBruch(){
+  let m;do{m=randSignedMono();}while(!keysOf(m).some(k=>m.v[k]<0));
+  const wr=mutants(m,false).map(([t])=>monoS(t));
+  return Q('negativ',qq('Schreibe ohne Bruch.',monoFrac(m)),monoS(m),wr,
+    'Umgekehrt: 1/aⁿ = a<sup>−n</sup>. Alles, was im Nenner steht, bekommt ein Minus im Exponenten und steht dann vorne.',
+    `Faktoren aus dem Nenner bekommen einen negativen Exponenten: <b>${monoS(m)}</b>`);
+}
+function gKlammerNeg(){
+  const c=pick([2,3,4,5]),k=pick(['a','b','x','y']),n=pick([2,3]);
+  const cor=frac('1',`${Math.pow(c,n)}${pwS(k,n)}`);
+  const wr=[frac('1',`${c}${pwS(k,n)}`),frac('1',`${c*n}${pwS(k,n)}`),frac(Math.pow(c,n),pwS(k,n)),MINUS+cor,frac('1',`${Math.pow(c,n)}${k}`)];
+  return Q('negativ',qq('Schreibe mit positivem Exponenten.',`(${c}${k})${sup(MINUS+n)}`),cor,wr,
+    'Die Hochzahl gilt für die <b>ganze Klammer</b>: auch für die Zahl! Erst Kehrwert, dann (c·x)ⁿ = cⁿ·xⁿ.',
+    `(${c}${k})${sup(MINUS+n)} = 1/(${c}${k})${sup(n)} = <b>1/(${Math.pow(c,n)}${pwS(k,n)})</b>`);
+}
+function gSummeNeg(){
+  const [p,q]=pick([['x','y'],['a','b'],['m','n'],['u','v']]),s=pick(['+',MINUS]),n=pick([2,3]);
+  const base=`${p} ${s} ${q}`;
+  const cor=frac('1',par(base,n));
+  const wr=[par(base,n),frac('1',`${p}${sup(n)} ${s} ${q}${sup(n)}`),MINUS+par(base,n),frac('1',`(${base})`),frac(1,'('+base+')')];
+  return Q('negativ',qq('Schreibe mit positivem Exponenten.',`(${base})${sup(MINUS+n)}`),cor,wr,
+    'Negativer Exponent = Kehrwert. Aber Vorsicht: (x + y)ⁿ ist <b>nicht</b> xⁿ + yⁿ! Die Klammer bleibt als Ganzes stehen.',
+    `(${base})${sup(MINUS+n)} = <b>1/(${base})${sup(n)}</b>`);
+}
+function gNegNum(){
+  const b=pick([2,3,4,5,10]),n=pick([2,3,4]);
+  if(b===3&&n===4||b===10&&n===4||b===5&&n===4||b===4&&n===4)return null;
+  const d=Math.pow(b,n);
+  const cor=frac('1',d);
+  const wr=[MINUS+d,String(d),frac('1',b*n),MINUS+frac('1',d),frac(n,b)];
+  return Q('negativ',qq('Berechne.',`${b}${sup(MINUS+n)}`),cor,wr,
+    'a<sup>−n</sup> = 1/aⁿ. Ein negativer Exponent macht die Zahl <b>nicht negativ</b>, sondern bildet den Kehrwert.',
+    `${b}${sup(MINUS+n)} = 1/${b}${sup(n)} = <b>1/${d}</b>`);
+}
+
+/* ================= Potenzgesetze: Multiplikation / Division ================= */
+function gMulSimpl(){
+  if(Math.random()<.2){
+    const b=pick([2,3,4,5]);let m,n;do{m=rnd(-4,7);n=rnd(-4,7);}while(!m||!n||m+n===0);
+    const cor=pwS(b,m+n);
+    const wr=[pwS(b,m-n),pwS(b,m*n),pwS(b,m+n+1),`${2*b}${sup(m+n)}`,pwS(b,m+n-1)];
+    return Q('gesetze',qq('Vereinfache.',`${b}${sup(expS(m))}·${b}${sup(expS(n))}`),cor,wr,
+      'Gleiche Basis beim Multiplizieren → Exponenten <b>addieren</b>: aᵐ·aⁿ = a<sup>m+n</sup>. Die Basis bleibt gleich!',
+      `${b}${sup(expS(m))}·${b}${sup(expS(n))} = ${b}${sup('('+expS(m)+')+('+expS(n)+')')} = <b>${cor}</b>`);
+  }
+  const vs=shuffle(['a','b','x','y']).slice(0,2);
+  let fs,p;
+  for(let t=0;t<50;t++){
+    fs=[];const nf=rnd(2,3);
+    for(let i=0;i<nf;i++){
+      const v={};shuffle(vs).slice(0,rnd(1,2)).forEach(k=>v[k]=pick([-3,-2,-1,1,2,3,4,5]));
+      fs.push(M(pick([1,1,2,3,4,5,9]),v));
+    }
+    p=fs.reduce((a,b)=>mulM(a,b));
+    const cnt={};fs.forEach(f=>Object.keys(f.v).forEach(k=>cnt[k]=(cnt[k]||0)+1));
+    if(Object.values(cnt).some(x=>x>=2)&&keysOf(p).length)break;p=null;
+  }
+  if(!p)return null;
+  const wr=[];
+  const sumC=fs.reduce((a,f)=>a+f.c,0);
+  {const t=cloneM(p);t.c=sumC;wr.push(monoS(t));}
+  const prodE={};fs.forEach(f=>{for(const k in f.v)prodE[k]=prodE[k]===undefined?f.v[k]:prodE[k]*f.v[k];});
+  {const t=cloneM(p);for(const k in prodE)t.v[k]=prodE[k];wr.push(monoS(clean(t)));}
+  keysOf(p).forEach(k=>{
+    const t=cloneM(p);t.v[k]+=1;wr.push(monoS(t));
+    const u=cloneM(p);u.v[k]-=1;wr.push(monoS(clean(u)));
+    const w=cloneM(p);w.v[k]=-w.v[k];wr.push(monoS(w));
+  });
+  return Q('gesetze',qq('Vereinfache.',fs.map(monoS).join(' · ')),monoS(p),wr,
+    'Zahlen mit Zahlen multiplizieren, und bei jedem Buchstaben die Exponenten <b>addieren</b> (aᵐ·aⁿ = a<sup>m+n</sup>). Rechne Buchstabe für Buchstabe. Achtung bei negativen Exponenten!',
+    `Zahlen: ${fs.map(f=>f.c).join('·')} = ${p.c}. Buchstaben: Exponenten addieren → <b>${monoS(p)}</b>`);
+}
+function gDivSimpl(){
+  const t=pick(['A','A','B','C']);
+  if(t==='A'){
+    const vs=pick([['a','b'],['x','y']]);
+    let q,d;
+    do{
+      q=M(pick([1,2,3,4,5,6]),{});d=M(pick([1,2,3,4]),{});
+      vs.forEach(k=>{q.v[k]=pick([0,1,2,3]);d.v[k]=pick([0,1,2]);});
+      clean(q);clean(d);
+    }while(!keysOf(d).length||(!keysOf(q).length&&q.c===1));
+    const N=mulM(q,d);
+    const wr=[];
+    {const x=cloneM(q);x.c=N.c-d.c;wr.push(monoS(x));}
+    {const x=cloneM(N);for(const k in d.v)x.v[k]=(x.v[k]||0)+d.v[k];wr.push(monoS(x));}
+    {const x=cloneM(N);x.c=q.c;wr.push(monoS(x));}
+    keysOf(q).forEach(k=>{const x=cloneM(q);x.v[k]+=1;wr.push(monoS(x));const y=cloneM(q);y.v[k]-=1;wr.push(monoS(clean(y)));});
+    {const x=cloneM(d);x.c=q.c;wr.push(monoS(x));}
+    return Q('gesetze',qq('Vereinfache.',frac(monoS(N),monoS(d))),monoS(q),wr,
+      'Zahlen kürzen bzw. teilen, bei jedem Buchstaben die Exponenten <b>subtrahieren</b>: aᵐ/aⁿ = a<sup>m−n</sup> (oben minus unten).',
+      `Zahlen: ${N.c}:${d.c} = ${q.c}. Buchstaben: Exponent oben minus Exponent unten → <b>${monoS(q)}</b>`);
+  }
+  if(t==='B'){
+    let a,b,c,d;do{a=rnd(1,5);b=rnd(1,5);c=rnd(1,5);d=rnd(1,4);}while(a+b-c-d===0);
+    const r=a+b-c-d,x='x';
+    const wr=[pwS(x,a+b+c+d),pwS(x,a*b-c*d),pwS(x,r+1),pwS(x,r-1),pwS(x,-r)];
+    return Q('gesetze',qq('Vereinfache.',frac(`x${a>1?sup(a):''}·x${b>1?sup(b):''}`,`x${c>1?sup(c):''}·x${d>1?sup(d):''}`)),pwS(x,r),wr,
+      'Erst oben und unten getrennt zusammenfassen (Exponenten addieren), dann oben minus unten.',
+      `Oben: x<sup>${a+b}</sup>, unten: x<sup>${c+d}</sup> → x<sup>${a+b}−${c+d}</sup> = <b>${pwS(x,r)}</b>`);
+  }
+  let p,q,r,s;do{p=rnd(1,4);r=rnd(1,4);q=rnd(-5,6);s=rnd(-5,6);}while(p===r);
+  const cor=`x${sup(lin(p-r,q-s))}`;
+  const wr=[`x${sup(lin(p+r,q+s))}`,`x${sup(lin(p-r,q+s))}`,`x${sup(lin(p-r,s-q))}`,`x${sup(lin(r-p,q-s))}`,`x${sup(lin(p-r,q-s+1))}`];
+  return Q('gesetze',qq('Vereinfache.',frac(`x${sup(lin(p,q))}`,`x${sup(lin(r,s))}`)),cor,wr,
+    'Gleiche Basis → Exponenten subtrahieren. Setze die Exponenten in <b>Klammern</b>: (oben) − (unten). Vorsicht bei den Vorzeichen in der zweiten Klammer!',
+    `(${lin(p,q)}) − (${lin(r,s)}) = <b>${lin(p-r,q-s)}</b>`);
+}
+
+/* ================= Potenzieren & Klammern ================= */
+const vlist=()=>shuffle(['a','b','x','y','z']);
+function gPotenzieren(){
+  const t=pick(['a','b','c','d','e','f']);
+  if(t==='a'){
+    const ks=vlist().slice(0,rnd(1,2)),v={};ks.forEach(k=>v[k]=rnd(1,3));
+    const m=M(pick([2,3,4,5]),v),n=pick([2,3,4]);
+    const cor=powM(m,n),wr=[];
+    {const x=cloneM(cor);x.c=m.c;wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=m.c*n;wr.push(monoS(x));}
+    {const x=cloneM(cor);for(const k in m.v)x.v[k]=m.v[k]+n;wr.push(monoS(x));}
+    {const x=cloneM(cor);const k0=keysOf(m)[0];x.v[k0]=m.v[k0];wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=Math.pow(m.c,n-1);wr.push(monoS(x));}
+    return Q('potenzieren',qq('Vereinfache.',par(monoS(m),n)),monoS(cor),wr,
+      'Die Hochzahl gilt für <b>jeden</b> Faktor in der Klammer: (a·b)ⁿ = aⁿ·bⁿ. Auch für die Zahl! Und (aᵐ)ⁿ = a<sup>m·n</sup>: Hochzahlen multiplizieren.',
+      `Zahl hoch ${n}: ${m.c}${sup(n)} = ${cor.c}. Buchstaben: Exponenten mal ${n} → <b>${monoS(cor)}</b>`);
+  }
+  if(t==='b'){
+    const [k1,k2]=vlist().slice(0,2),c1=pick([2,3,4,5]),c2=pick([2,3,4,5]),n=pick([2,3]);
+    const m1=M(c1,{[k1]:1}),m2=M(c2,{[k2]:1}),cor=mulM(powM(m1,n),powM(m2,n));
+    const wr=[];
+    {const x=cloneM(cor);x.c=c1*c2;wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=Math.pow(c1,n)+Math.pow(c2,n);wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=c1*c2*n;wr.push(monoS(x));}
+    {const x=cloneM(cor);x.v={[k1]:1,[k2]:1};wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=Math.pow(c1*c2,n-1);wr.push(monoS(x));}
+    return Q('potenzieren',qq('Vereinfache.',`${par(monoS(m1),n)}·${par(monoS(m2),n)}`),monoS(cor),wr,
+      'Gleiche Hochzahl: aⁿ·bⁿ = (a·b)ⁿ. Oder: Jede Klammer einzeln ausrechnen (Zahl <b>und</b> Buchstabe hoch n), dann multiplizieren.',
+      `${monoS(powM(m1,n))}·${monoS(powM(m2,n))} = <b>${monoS(cor)}</b>`);
+  }
+  if(t==='c'){
+    const k=pick(['x','y','a','b']),c=pick([2,3,4]),p=pick([2,3]),q=pick([2,3]);
+    const m=M(c,{[k]:1}),cor=powM(m,p*q),wr=[];
+    {const x=cloneM(cor);x.c=Math.pow(c,p+q);x.v={[k]:p+q};wr.push(monoS(x));}
+    {const x=cloneM(cor);x.v={[k]:p+q};wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=Math.pow(c,p+q);wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=Math.pow(c,p);wr.push(monoS(x));}
+    return Q('potenzieren',qq('Vereinfache.',par(par(monoS(m),p),q)),monoS(cor),wr,
+      'Potenz einer Potenz: (aᵐ)ⁿ = a<sup>m·n</sup>. Hochzahlen <b>multiplizieren</b>, nicht addieren. Das gilt auch für die Zahl in der Klammer.',
+      `Gesamte Hochzahl: ${p}·${q} = ${p*q} → (${monoS(m)})${sup(p*q)} = <b>${monoS(cor)}</b>`);
+  }
+  if(t==='d'){
+    const k=pick(['a','x','y']),cq=pick([2,3,4]),cd=pick([2,3,5]),n=pick([2,3,4,5]);
+    const q=M(cq,{[k]:rnd(1,2)}),d=M(cd,{[k]:rnd(1,2)}),N=mulM(q,d),cor=powM(q,n),wr=[];
+    wr.push(monoS(q));
+    {const x=cloneM(cor);x.c=cq*n;wr.push(monoS(x));}
+    {const x=cloneM(cor);x.c=cq;wr.push(monoS(x));}
+    {const x=cloneM(cor);x.v={[k]:q.v[k]};wr.push(monoS(x));}
+    {const x=cloneM(cor);x.v={[k]:q.v[k]*n+1};wr.push(monoS(x));}
+    return Q('potenzieren',qq('Vereinfache.',frac(par(monoS(N),n),par(monoS(d),n))),monoS(cor),wr,
+      'Gleiche Hochzahl oben und unten: aⁿ/bⁿ = (a/b)ⁿ. Fasse zuerst zusammen, was in der Klammer steht, und nimm dann hoch n.',
+      `(${monoS(N)}) : (${monoS(d)}) = ${monoS(q)} → hoch ${n}: <b>${monoS(cor)}</b>`);
+  }
+  if(t==='e'){
+    const k=pick(['a','x','y']),cq=pick([2,3,4,5,6]),cd=pick([2,3,4]),ed=rnd(1,3),eq=rnd(1,3);
+    const q=M(-cq,{[k]:eq}),d=M(cd,{[k]:ed});
+    const N=mulM(q,d);
+    const d2=M(-cd,{[k]:ed});
+    const N2=mulM(M(cq,{[k]:eq}),d2);
+    // N hat negatives Vorzeichen, Divisor positiv ODER N positiv, Divisor negativ
+    const useNeg=Math.random()<.5;
+    const num=useNeg?N2:N,den=useNeg?d2:d,res=useNeg?M(-cq,{[k]:eq}):q;
+    const wr=[];
+    {const x=cloneM(res);x.c=-x.c;wr.push(monoS(x));}
+    {const x=cloneM(res);x.v={[k]:ed+eq+ed};wr.push(monoS(x));}
+    {const x=cloneM(res);x.c=num.c-den.c;wr.push(monoS(x));}
+    {const x=cloneM(res);x.v={[k]:eq+1};wr.push(monoS(x));}
+    {const x=cloneM(res);x.v={[k]:eq-1};wr.push(monoS(clean(x)));}
+    return Q('potenzieren',qq('Vereinfache.',`(${monoS(num)}):(${monoS(den)})`),monoS(res),wr,
+      'Drei Dinge: 1) Vorzeichen (Minus durch Plus gibt Minus), 2) Zahlen teilen, 3) Exponenten subtrahieren.',
+      `Zahlen: ${num.c}:${den.c<0?'('+den.c+')':den.c} = ${res.c}. Exponenten: ${num.v[k]}−${den.v[k]} = ${eq} → <b>${monoS(res)}</b>`);
+  }
+  // f: x^8 y^4 / (xy)^3
+  const [k1,k2]=['x','y'],n=pick([2,3,4]);let r1,r2;do{r1=rnd(0,4);r2=rnd(0,4);}while(r1===0&&r2===0);
+  const N=M(1,{[k1]:n+r1,[k2]:n+r2}),cor=M(1,{[k1]:r1,[k2]:r2});clean(cor);
+  const wr=[M(1,{[k1]:n+r1-1,[k2]:n+r2-1}),M(1,{[k1]:r1,[k2]:n+r2}),M(1,{[k1]:n+r1,[k2]:r2}),M(1,{[k1]:r1+1,[k2]:r2+1}),M(1,{[k1]:r1+n,[k2]:r2+n})].map(x=>monoS(clean(x)));
+  return Q('potenzieren',qq('Vereinfache.',frac(monoS(N),par('xy',n))),monoS(cor),wr,
+    'Zuerst den Nenner ausmultiplizieren: (xy)ⁿ = xⁿ·yⁿ. Dann bei x und y getrennt: Exponent oben minus Exponent unten.',
+    `(xy)${sup(n)} = x${sup(n)}y${sup(n)}. x: ${n+r1}−${n} = ${r1}, y: ${n+r2}−${n} = ${r2} → <b>${monoS(cor)}</b>`);
+}
+
+/* ================= Klammern auflösen / Ausklammern ================= */
+function gDistrib(){
+  const k=pick(['x','a','y']),cf=pick([1,1,2,3]),ef=rnd(1,4);
+  let e1=rnd(1,4),e2;do{e2=rnd(1,6);}while(e1===e2);
+  const c1=pick([1,1,1,2]),c2=pick([1,-1,1,-1,2,-2]);
+  const f=M(cf,{[k]:ef}),t1=M(c1,{[k]:e1}),t2=M(c2,{[k]:e2});
+  const cor=polyS([mulM(f,t1),mulM(f,t2)]),wr=[];
+  wr.push(polyS([mulM(f,t1),M(c2,{[k]:ef+e2})]));
+  {const a=M(cf*c1,{[k]:ef*e1}),b=M(cf*c2,{[k]:ef*e2});wr.push(polyS([a,b]));}
+  {const a=mulM(f,t1),b=mulM(f,t2);b.c=-b.c;wr.push(polyS([a,b]));}
+  wr.push(polyS([mulM(f,t1),t2]));
+  {const a=M(cf*c1,{[k]:ef+e1-1}),b=M(cf*c2,{[k]:ef+e2-1});wr.push(polyS([a,b]));}
+  wr.push(monoS(mulM(f,mulM(t1,t2))));
+  return Q('klammern',qq('Löse die Klammern auf und fasse zusammen.',`${monoS(f)}·(${polyS([t1,t2])})`),cor,wr,
+    'Verteilungsgesetz: Jeden Summanden in der Klammer mit dem Faktor davor multiplizieren (Zahlen mal Zahlen, bei gleichen Buchstaben Exponenten addieren). Vergiss den <b>zweiten</b> Summanden nicht, und auch nicht das Vorzeichen!',
+    `${monoS(f)}·${monoS(t1)} = ${monoS(mulM(f,t1))} und ${monoS(f)}·(${monoS(t2)}) = ${monoS(mulM(f,t2))} → <b>${cor}</b>`);
+}
+function gBinom(){
+  const [p,q]=pick([['x','y'],['a','b'],['m','n'],['u','v']]),s=pick([1,-1]),k=pick([2,3]);
+  const P=(c,a,b)=>{const v={};if(a)v[p]=a;if(b)v[q]=b;return M(c,v);};
+  let cor,wr;
+  if(k===2){
+    cor=[P(1,2,0),P(2*s,1,1),P(1,0,2)];
+    wr=[[P(1,2,0),P(s,0,2)],[P(1,2,0),P(s,1,1),P(1,0,2)],[P(1,2,0),P(2,1,1),P(1,0,2)],[P(1,2,0),P(1,0,2)],[P(1,2,0),P(2*s,1,1),P(s,0,2)]];
+  } else {
+    cor=[P(1,3,0),P(3*s,2,1),P(3,1,2),P(s,0,3)];
+    wr=[[P(1,3,0),P(s,0,3)],[P(1,3,0),P(s,2,1),P(1,1,2),P(s,0,3)],[P(1,3,0),P(3,2,1),P(3,1,2),P(1,0,3)],[P(1,3,0),P(3*s,2,1),P(3*s,1,2),P(s,0,3)],[P(1,3,0),P(3*s,2,1),P(s,0,3)],[P(1,3,0),P(3*s,2,1),P(3,1,2),P(1,0,3)]];
+  }
+  const sg=s===1?'+':MINUS;
+  return Q('klammern',qq('Löse die Klammer auf.',`(${p} ${sg} ${q})${sup(k)}`),polyS(cor),wr.map(polyS),
+    k===2?'Binomische Formel: (a ± b)² = a² ± 2ab + b². Das mittlere Glied (<b>2ab</b>) darf nicht fehlen!':'(a+b)³ = (a+b)·(a+b)·(a+b). Rechne erst (a+b)², dann noch mal (a+b). Oder: a³ + 3a²b + 3ab² + b³. Bei Minus: Vorzeichen wechseln abwechselnd.',
+    `(${p} ${sg} ${q})${sup(k)} = <b>${polyS(cor)}</b>. Merke: (a+b)ⁿ ist <b>nicht</b> aⁿ+bⁿ!`);
+}
+const spf=n=>{for(let i=2;i<=n;i++)if(n%i===0)return i;return n;};
+function gAusklammern(){
+  const ks=shuffle(['a','b','x','y','u','v']).slice(0,2);
+  const g=pick([1,1,2,3,4,5,6,8]);
+  const F=M(g,{});
+  const nvF=pick([1,1,2]);for(let i=0;i<nvF;i++)F.v[ks[i]]=rnd(1,3);
+  const nT=rnd(2,3);
+  let inner=null;
+  for(let t=0;t<60&&!inner;t++){
+    const arr=[];
+    for(let i=0;i<nT;i++){
+      const v={};for(const k in F.v)v[k]=rnd(0,2);
+      if(Math.random()<.3)v['z']=rnd(1,2);
+      arr.push(M(pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),v));
+    }
+    arr[0].c=Math.abs(arr[0].c);
+    for(const k in F.v){if(!arr.some(m=>(m.v[k]||0)===0))arr[rnd(0,nT-1)].v[k]=0;}
+    arr.forEach(clean);
+    const gg=arr.reduce((a,m)=>gcd(a,m.c),0);
+    const keys=arr.map(m=>JSON.stringify(m.v));
+    if(gg===1&&new Set(keys).size===nT)inner=arr;
+  }
+  if(!inner)return null;
+  const orig=inner.map(m=>mulM(F,m));
+  const show=(Fx,inn)=>`${monoS(Fx)}(${polyS(inn)})`;
+  const cor=show(F,inner),wr=[];
+  // zu wenig ausgeklammert
+  {
+    const comps=[];if(F.c>1)comps.push('c');for(const k in F.v)comps.push(k);
+    const comp=pick(comps);const Fs=cloneM(F);
+    if(comp==='c')Fs.c=F.c/spf(F.c);else Fs.v[comp]-=1;
+    clean(Fs);
+    if(!(Fs.c===1&&!keysOf(Fs).length)){
+      const q=divM(F,Fs);
+      wr.push(show(Fs,inner.map(m=>mulM(m,q))));
+    }
+  }
+  {const i=rnd(0,nT-1),a=inner.map(cloneM);a[i].c=-a[i].c;wr.push(show(F,a));}
+  {const i=rnd(0,nT-1),a=inner.map(cloneM);a[i].c+=pick([1,-1]);if(a[i].c===0)a[i].c=2;wr.push(show(F,a));}
+  {const a=inner.map(cloneM);const cand=[];a.forEach((m,i)=>Object.keys(F.v).forEach(k=>cand.push([i,k])));if(cand.length){const [i,k]=pick(cand);a[i].v[k]=(a[i].v[k]||0)+1;wr.push(show(F,a));}}
+  {const Fb=cloneM(F);const k=Object.keys(F.v)[0];Fb.v[k]+=1;wr.push(show(Fb,inner));}
+  {const Fb=cloneM(F);Fb.c=F.c+1;wr.push(show(Fb,inner));}
+  return Q('klammern',qq('Klammere so weit wie möglich aus (faktorisiere).',polyS(orig)),cor,wr,
+    'Suche den <b>größten gemeinsamen Teiler</b> der Zahlen und bei jedem Buchstaben die <b>kleinste</b> Hochzahl, die in allen Summanden vorkommt. Das kommt vor die Klammer; in die Klammer kommt der Rest. Probe: Klammer wieder ausmultiplizieren!',
+    `Gemeinsamer Faktor: <b>${monoS(F)}</b>. Dann jeden Summanden durch ihn teilen → <b>${cor}</b>`);
+}
+
+/* ================= Bruchterme ================= */
+function gBruchSumme(){
+  const k=rnd(1,4),m=k+rnd(1,5);let n;do{n=k+rnd(1,5);}while(n===m);
+  const [c1,c2]=pick([['a','b'],['c','d'],['p','q']]),s=pick([1,-1]);
+  const num=[M(1,{[c1]:1,x:m}),M(s,{[c2]:1,x:n})];
+  const T=(e1,e2)=>polyS([M(1,{[c1]:1,x:e1}),M(s,{[c2]:1,x:e2})]);
+  const cor=T(m-k,n-k);
+  const wr=[T(m-k,n),T(m,n-k),T(m+k,n+k),T(m-k,n-k+1),T(m-k-1,n-k-1)];
+  return Q('bruchterme',qq('Kürze so weit wie möglich.',frac(polyS(num),pwS('x',k))),cor,wr,
+    'Der Nenner muss in <b>jeden</b> Summanden im Zähler geteilt werden: (A + B)/C = A/C + B/C. Dann bei jedem x die Exponenten subtrahieren.',
+    `Jeden Summanden durch x${sup(k)} teilen: ${polyS(num)} → <b>${cor}</b>`);
+}
+function gBinomKuerzen(){
+  const t=pick(['a','b']);
+  if(t==='a'){
+    const s=rnd(1,8),tt=rnd(1,9);
+    const num=polyS([M(s*s,{a:2}),M(-tt*tt,{})]),den=polyS([M(s,{a:1}),M(tt,{})]);
+    const cor=polyS([M(s,{a:1}),M(-tt,{})]);
+    const wr=[polyS([M(s,{a:1}),M(tt,{})]),polyS([M(s,{a:1}),M(-tt*tt,{})]),polyS([M(s*s,{a:1}),M(-tt,{})]),polyS([M(s,{a:1}),M(tt*tt,{})]),polyS([M(-s,{a:1}),M(-tt,{})])];
+    return Q('bruchterme',qq('Kürze so weit wie möglich.',frac(num,den)),cor,wr,
+      'Der Zähler sieht nach der <b>3. binomischen Formel</b> aus: a² − b² = (a + b)·(a − b). Welche Zahlen sind a und b? Danach kannst du kürzen.',
+      `${num} = (${den})·(${cor}). Kürzen mit (${den}) → <b>${cor}</b>`);
+  }
+  const s=rnd(1,6),tt=rnd(1,7),sg=pick([1,-1]),k=pick([2,3,4,'y']);
+  const B=polyS([M(s,{a:1}),M(sg*tt,{})]);
+  const sq=polyS([M(s*s,{a:2}),M(2*s*sg*tt,{a:1}),M(tt*tt,{})]);
+  const Bf=polyS([M(s,{a:1}),M(-sg*tt,{})]);
+  const ex=x=>typeof k==='number'?String(k*x):(x===1?'y':`${x}y`);
+  const cor=par(B,k);
+  const wr=[par(B,ex(2)),B,par(Bf,k),par(B,typeof k==='number'?k+1:'y+1'),par(B,typeof k==='number'?k+2:'y+2')];
+  return Q('bruchterme',qq('Vereinfache.',frac(par(sq,k),par(B,k))),cor,wr,
+    'Schau dir den Zähler in der Klammer an: Das ist eine <b>binomische Formel</b> (a ± b)². Schreibe es als Quadrat einer Klammer. Dann Potenz einer Potenz und danach Exponenten subtrahieren.',
+    `${sq} = (${B})² → ((${B})²)${sup(k)} = (${B})${sup(typeof k==='number'?2*k:'2y')} → durch (${B})${sup(k)} teilen: <b>${cor}</b>`);
+}
+
+/* ================= Wurzeln & rationale Exponenten ================= */
+const expFr=(m,n,neg)=>(neg?MINUS:'')+(n===1?String(m):frac(m,n));
+const rootForm=(base,idx,pw,neg)=>{const r=root(idx,pwS(base,pw));return neg?frac('1',r):r;};
+function gRatExp(){
+  if(Math.random()<.25){
+    const pairs=shuffle([[2,['a','b']],[3,['a','b']],[4,['a','b']]]);
+    const n1=pick([2,3,4]);let n2;do{n2=pick([2,3,4,5]);}while(n2===n1);
+    const A=pick(['a','x','c']),B=pick(['b','y','d']);
+    const cor=root(n1,A)+'·'+root(n2,B);
+    const wr=[root(n2,A)+'·'+root(n1,B),pwS(A,n1)+'·'+pwS(B,n2),root(n1*n2,A+B),root(n1,A)+' + '+root(n2,B),root(n1,A)+'·'+root(n1,B)];
+    return Q('wurzeln',qq('Schreibe ohne Bruch im Exponenten (mit Wurzeln).',`${A}${sup(frac(1,n1))}·${B}${sup(frac(1,n2))}`),cor,wr,
+      'Regel: a<sup>1/n</sup> = ⁿ√a. Der <b>Nenner</b> des Exponenten ist der Wurzelexponent. Jeder Faktor wird einzeln umgeschrieben.',
+      `${A}${sup(frac(1,n1))} = ${root(n1,A)} und ${B}${sup(frac(1,n2))} = ${root(n2,B)} → <b>${cor}</b>`);
+  }
+  let m,n;do{n=pick([2,3,4,5]);m=rnd(1,4);}while(m===n||gcd(m,n)!==1);
+  const neg=Math.random()<.3,base=pick(['x','a','b','y','5','13','7','3']);
+  const cor=rootForm(base,n,m,neg);
+  const wr=[m>=2?rootForm(base,m,n,neg):pwS(base,n),rootForm(base,n,m+1,neg),rootForm(base,n,m,!neg),rootForm(base,n+1,m,neg),rootForm(base,n,1,neg)];
+  return Q('wurzeln',qq('Schreibe ohne Bruch im Exponenten (mit Wurzeln).',`${base}${sup(expFr(m,n,neg))}`),cor,wr,
+    'Regel: a<sup>m/n</sup> = ⁿ√(aᵐ). Der <b>Nenner</b> wird zum Wurzelexponenten, der <b>Zähler</b> bleibt als Hochzahl unter der Wurzel. Negativer Exponent → Kehrwert (1 durch …).',
+    `${base}${sup(expFr(m,n,neg))}: Nenner ${n} → ${n}-te Wurzel, Zähler ${m} → Hochzahl${neg?', Minus → 1 durch':''}: <b>${cor}</b>`);
+}
+function gWurzelPot(){
+  let m,n;do{n=pick([2,3,4,5]);m=rnd(1,4);}while(m===n||gcd(m,n)!==1);
+  const base=pick(['x','a','y','b']);
+  const cor=`${base}${sup(expFr(m,n,false))}`;
+  const wr=[`${base}${sup(expFr(n,m,false))}`,`${base}${sup(expFr(m,n,true))}`,`${base}${sup(m*n)}`,`${base}${sup(expFr(m,n+1,false))}`,`${base}${sup(expFr(1,n,false))}`];
+  return Q('wurzeln',qq('Schreibe als Potenz mit Bruch im Exponenten.',root(n,pwS(base,m))),cor,wr,
+    'Umgekehrt: ⁿ√(aᵐ) = a<sup>m/n</sup>. Die Hochzahl unter der Wurzel kommt in den <b>Zähler</b>, der Wurzelexponent in den <b>Nenner</b>.',
+    `${root(n,pwS(base,m))}: Hochzahl ${m} → Zähler, Wurzelexponent ${n} → Nenner: <b>${cor}</b>`);
+}
+function gWurzelNum(){
+  const n=pick([2,2,3,3,4,5]);
+  const r=n===2?rnd(2,15):n===3?rnd(2,9):n===4?rnd(2,5):rnd(2,3);
+  const base=Math.pow(r,n);
+  const wr=[r+1,r-1,r*n,Math.pow(r,n-1),base/n].filter(x=>x>0).map(x=>fmtNum(x));
+  return Q('wurzeln',qq('Berechne.',root(n,fmtNum(base))),fmtNum(r),wr,
+    `Die ${n}-te Wurzel von ${fmtNum(base)} ist die Zahl, die man <b>${n}-mal mit sich selbst multiplizieren</b> muss, um ${fmtNum(base)} zu erhalten. Probiere!`,
+    `${fmtNum(r)}${sup(n)} = ${fmtNum(base)}, also ist die Wurzel <b>${fmtNum(r)}</b>`);
+}
+function gRatNum(){
+  let n,m,r;
+  do{
+    n=pick([2,3,3,4]);m=rnd(1,4);
+    r=n===2?rnd(2,12):n===3?rnd(2,8):rnd(2,4);
+  }while(m===n||gcd(m,n)!==1);
+  const neg=Math.random()<.4,base=Math.pow(r,n);
+  const vp=fr(Math.pow(r,m),1),v=neg?fInv(vp):vp;
+  const wr=[neg?vp:fInv(vp),fr(r),neg?fr(1,r):fr(r),fr(r*m),fr(base*m,n),fr(Math.pow(r,m+1))].map(frS);
+  return Q('wurzeln',qq('Berechne.',`${base}${sup(expFr(m,n,neg))}`),frS(v),wr,
+    'Zerlege: a<sup>m/n</sup> = (ⁿ√a)ᵐ. Zuerst die Wurzel ziehen (Nenner), dann das Ergebnis hoch den Zähler. Bei Minus im Exponenten am Ende den Kehrwert bilden.',
+    `${root(n,base)} = ${r}, dann hoch ${m}: ${Math.pow(r,m)}${neg?', Minus → Kehrwert':''} → <b>${frS(v)}</b>`);
+}
+function gWurzelGesetz(){
+  const t=pick(['mul','mulvar','nest','div','pot']);
+  if(t==='mul'){
+    const p=rnd(2,12),s=rnd(2,6),q=p*s*s,cor=p*s;
+    const wr=[cor+1,cor-1,cor*2,p+q].map(x=>fmtNum(x));
+    return Q('wurzeln',qq('Berechne.',`${root(2,p)}·${root(2,q)}`),fmtNum(cor),wr,
+      'Wurzelgesetz: √a·√b = √(a·b). Fasse unter <b>einer</b> Wurzel zusammen und ziehe dann die Wurzel.',
+      `√${p}·√${q} = √${p*q} = <b>${cor}</b>`);
+  }
+  if(t==='mulvar'){
+    const [u,v]=pick([[2,4.5],[3,12],[2,8],[5,20],[0.5,8],[3,27],[2,18]]),s=Math.round(Math.sqrt(u*v));
+    const cor=`${s}a`;
+    const wr=[`${s}a${sup(2)}`,`${s}${root(2,'a')}`,`${fmtNum(u*v)}a`,`${fmtNum(u+v)}a`,String(s)];
+    return Q('wurzeln',qq('Vereinfache (a ≥ 0).',`${root(2,fmtNum(u)+'a')}·${root(2,fmtNum(v)+'a')}`),cor,wr,
+      '√x·√y = √(x·y). Unter der Wurzel steht dann ein Produkt – achte darauf, was mit dem a passiert (a·a = ?).',
+      `√(${fmtNum(u)}a)·√(${fmtNum(v)}a) = √(${fmtNum(u*v)}a²) = <b>${cor}</b>`);
+  }
+  if(t==='nest'){
+    const m=pick([2,3,4]),n=pick([2,3,4]);
+    const cor=root(m*n,'x');
+    const wr=[root(m+n,'x'),root(Math.pow(m,n),'x'),root(m*n+1,'x'),root(m*n-1,'x'),root(Math.max(m,n),'x')];
+    return Q('wurzeln',qq('Vereinfache (x ≥ 0).',root(m,root(n,'x'))),cor,wr,
+      'Wurzel aus einer Wurzel: Die Wurzelexponenten werden <b>multipliziert</b>: ᵐ√(ⁿ√a) = <sup>m·n</sup>√a. (Denn: (a<sup>1/n</sup>)<sup>1/m</sup> = a<sup>1/(m·n)</sup>.)',
+      `${m}·${n} = ${m*n} → <b>${cor}</b>`);
+  }
+  if(t==='div'){
+    const n=pick([2,3]),r=rnd(2,6),s=pick([2,3,5]),A=s*Math.pow(r,n);
+    const wr=[r+1,r-1,r*n,Math.pow(r,n)].map(x=>fmtNum(x));
+    return Q('wurzeln',qq('Berechne.',frac(root(n,A),root(n,s))),fmtNum(r),wr,
+      'ⁿ√a / ⁿ√b = ⁿ√(a/b). Erst den Bruch unter der Wurzel ausrechnen, dann die Wurzel ziehen.',
+      `${root(n,A)}/${root(n,s)} = ${root(n,A+':'+s)} = ${root(n,Math.pow(r,n))} = <b>${r}</b>`);
+  }
+  // pot: (r*B)^n / B^n
+  const B=pick([1.5,2.5,4.5,13.5,0.5,12,7.5]),r=pick([2,3]),n=pick([2,3,4,5]),A=B*r;
+  const cor=Math.pow(r,n);
+  const wr=[r*n,Math.pow(r,n+1),Math.pow(r,n-1),Math.pow(r+1,n),Math.pow(A,n)/n].map(x=>fmtNum(x));
+  return Q('wurzeln',qq('Berechne ohne Taschenrechner.',frac(`${fmtNum(A)}${sup(n)}`,`${fmtNum(B)}${sup(n)}`)),fmtNum(cor),wr,
+    'Gleiche Hochzahl: aⁿ/bⁿ = (a/b)ⁿ. Teile erst die Basen – das geht glatt auf!',
+    `(${fmtNum(A)}/${fmtNum(B)})${sup(n)} = ${r}${sup(n)} = <b>${fmtNum(cor)}</b>`);
+}
+function gExpRechnen(){
+  const t=pick(['potpot','sumdiff']);
+  if(t==='potpot'){
+    const [a,b]=pick([[5,8],[3,4],[2,3],[5,6],[3,2],[7,4],[4,3],[1,2]]);
+    const dd=pick([[0.5,1,2],[0.25,1,4],[0.4,2,5],[0.2,1,5],[0.75,3,4],[0.6,3,5],[1.5,3,2],[2,2,1],[4,4,1],[0.8,4,5]]);
+    const f=fr(a,b),d=fr(dd[1],dd[2]),res=fMul(f,d);
+    if(res.d>12)return null;
+    const wr=[fAdd(f,d),fSub(f,d),fDiv(f,d),fr(a+dd[1],b+dd[2]),fInv(res)];
+    return Q('wurzeln',qq('Vereinfache: Auf welche Hochzahl kommst du?',`${par(`x${sup(frac(a,b))}`,fmtNum(dd[0]))} = x${sup('?')}`),frS(res),wr.map(frS),
+      'Potenz einer Potenz: Hochzahlen <b>multiplizieren</b>. Wandle die Kommazahl in einen Bruch um (0,4 = 2/5) und multipliziere Brüche: Zähler mal Zähler, Nenner mal Nenner. Dann kürzen.',
+      `${a}/${b} · ${fmtNum(dd[0])} = ${a}/${b} · ${dd[1]}/${dd[2]} = <b>${frS(res)}</b>`);
+  }
+  const fs=[[1,2],[1,3],[2,3],[-2,3],[1,4],[3,4],[-1,2],[-1,3],[5,6],[1,6],[-1,6]];
+  let f1,f2;do{f1=pick(fs);f2=pick(fs);}while(f1[0]===f2[0]&&f1[1]===f2[1]);
+  const base=pick(['4','x','2','a']),mul=Math.random()<.6;
+  const A=fr(f1[0],f1[1]),B=fr(f2[0],f2[1]),res=mul?fAdd(A,B):fSub(A,B);
+  const wr=[fMul(A,B),fr(f1[0]+f2[0],f1[1]+f2[1]),mul?fSub(A,B):fAdd(A,B),fInv(res),fr(-res.n,res.d)];
+  const lhs=mul?`${base}${sup(expFr(f1[0],f1[1],false).replace(/^−/,MINUS))}·${base}${sup(expFr(f2[0],f2[1],false))}`
+              :frac(`${base}${sup(expFr(f1[0],f1[1],false))}`,`${base}${sup(expFr(f2[0],f2[1],false))}`);
+  const lhs2=mul?`${base}${sup(frS(A))}·${base}${sup(frS(B))}`:frac(`${base}${sup(frS(A))}`,`${base}${sup(frS(B))}`);
+  return Q('wurzeln',qq('Vereinfache: Welche Hochzahl kommt heraus?',`${lhs2} = ${base}${sup('?')}`),frS(res),wr.map(frS),
+    mul?'Gleiche Basis, mal → Exponenten <b>addieren</b>. Brüche addierst du mit gleichem Nenner (erweitern!) – nicht Zähler+Zähler und Nenner+Nenner.':'Gleiche Basis, geteilt → Exponenten <b>subtrahieren</b>. Brüche: erst gleichnamig machen (erweitern), dann Zähler subtrahieren.',
+    `Exponenten ${mul?'addieren':'subtrahieren'}: ${frS(A)} ${mul?'+':MINUS} ${f2[0]<0?'('+frS(B)+')':frS(B)} = <b>${frS(res)}</b>`);
+}
+
+/* ================= Prozent ================= */
+const eur=x=>fmtNum(+x.toFixed(2),2)+' €';
+const pc=x=>fmtNum(+x.toFixed(2))+' %';
+const r2=x=>Math.round(x*100)/100;
+function gPW(){
+  const G=pick([40,60,80,120,150,200,250,360,400,500,800,1200]),p=pick([5,8,10,12,15,20,25,30,35,40,45,60,75]),W=G*p/100;
+  const tx=pick([`Ein Spiel kostet ${eur(G)}. Im Sale gibt es ${p} % Rabatt. Wie viel Euro sparst du?`,
+    `Du hast ${eur(G)} gespart und gibst ${p} % davon für Skins aus. Wie viel Euro sind das?`,
+    `Ein Headset kostet ${eur(G)}. Der Händler gewährt ${p} % Skonto. Wie hoch ist der Skonto-Betrag?`]);
+  const wr=[G-W,G+W,W*10,W/10,G*p/10].map(eur);
+  return Q('prozent',qp(tx),eur(W),wr,
+    'Prozentwert = Grundwert · Prozentsatz ÷ 100. Oder: erst 1 % ausrechnen (Grundwert ÷ 100), dann mal p.',
+    `1 % von ${eur(G)} = ${eur(G/100)}, mal ${p} → <b>${eur(W)}</b>`);
+}
+function gPS(){
+  let G,W,p,tries=0;
+  do{G=pick([20,25,30,40,50,60,80,120,200,250]);W=rnd(1,G-1);p=W/G*100;tries++;}while(Math.abs(p*10-Math.round(p*10))>1e-9&&tries<200);
+  if(tries>=200)return null;
+  const tx=pick([`In einem Turnier starten ${G} Teams. ${W} davon kommen aus Deutschland. Wie viel Prozent sind das?`,
+    `In einer Klasse mit ${G} Schülern fehlen heute ${W}. Wie viel Prozent der Klasse fehlen?`,
+    `Von ${G} Spielern in einer Lobby sind ${W} im Team Rot. Wie viel Prozent sind das?`]);
+  const wr=[W/G,100-p,G/W*100,p/10,p*10].map(pc);
+  return Q('prozent',qp(tx),pc(p),wr,
+    'Prozentsatz = Prozentwert ÷ Grundwert (als Bruch) und dann ×100. Was ist hier der Grundwert (das „Ganze“, 100 %)?',
+    `${W}/${G} = ${fmtNum(W/G)} → ·100 = <b>${pc(p)}</b>`);
+}
+function gGW(){
+  const G=pick([40,60,80,120,150,200,250,360,400,500,800]),p=pick([5,10,12,15,20,25,30,40,50,60,75]),W=G*p/100;
+  const tx=pick([`${p} % eines Betrags sind ${eur(W)}. Wie groß ist der ganze Betrag (der Grundwert)?`,
+    `Ein Spiel wurde um ${p} % reduziert, das sind ${eur(W)} Ersparnis. Was hat es vorher gekostet?`]);
+  const wr=[W*p/100,W/p,W*p,W+p,W*100].map(eur);
+  return Q('prozent',qp(tx),eur(G),wr,
+    'Grundwert = Prozentwert ÷ Prozentsatz · 100. Dreisatz: p % entsprechen W. Was sind dann 1 %? Und 100 %?',
+    `${p} % ↔ ${eur(W)}; 1 % ↔ ${eur(W/p)}; 100 % ↔ <b>${eur(G)}</b>`);
+}
+function gRabatt(){
+  const G=pick([40,60,80,120,150,200,250,400]),p=pick([10,15,20,25,30,40,50]),up=Math.random()<.4;
+  const W=G*p/100,neu=up?G+W:G-W;
+  const tx=up?`Ein Skin kostet ${eur(G)}. Der Preis wird um ${p} % erhöht. Was kostet er jetzt?`:`Ein Headset kostet ${eur(G)}. Es wird um ${p} % reduziert. Was kostet es jetzt?`;
+  const wr=[W,up?G-W:G+W,G-p,G+p,G*p/10].map(eur);
+  return Q('prozent',qp(tx),eur(neu),wr,
+    `Zwei Wege: 1) Rabatt/Aufschlag ausrechnen und abziehen/addieren, 2) direkt mit dem Faktor ${up?'1+p/100':'1−p/100'} multiplizieren.`,
+    `Faktor ${fmtNum(up?1+p/100:1-p/100)} · ${eur(G)} = <b>${eur(neu)}</b>`);
+}
+function gMwSt(){
+  const vat=pick([19,7]),N=pick([20,40,50,80,100,200,250,400,500]),B=N*(1+vat/100);
+  if(Math.random()<.5){
+    const tx=`Ein Monitor kostet netto ${eur(N)}. Dazu kommen ${vat} % Mehrwertsteuer. Was kostet er brutto (mit MwSt)?`;
+    const wr=[N*(1-vat/100),N+vat,N*vat/100,N*(1+vat/10)].map(eur);
+    return Q('prozent',qp(tx),eur(B),wr,'Brutto = Netto · (1 + MwSt-Satz). Hier also Faktor '+fmtNum(1+vat/100)+'.',
+      `${eur(N)} · ${fmtNum(1+vat/100)} = <b>${eur(B)}</b>`);
+  }
+  const tx=`Ein Laptop kostet inklusive ${vat} % Mehrwertsteuer ${eur(B)}. Wie hoch ist der Nettopreis (ohne MwSt)?`;
+  const wr=[B*(1-vat/100),B-vat,B*vat/100,B*(1+vat/100)].map(eur);
+  return Q('prozent',qp(tx),eur(N),wr,
+    `Vorsicht: Die ${vat} % beziehen sich auf den <b>Nettopreis</b> (den Grundwert), nicht auf den Bruttopreis! Brutto entspricht ${100+vat} %. Rechne zurück: durch den Faktor teilen.`,
+    `Brutto = Netto · ${fmtNum(1+vat/100)} → Netto = ${eur(B)} : ${fmtNum(1+vat/100)} = <b>${eur(N)}</b>`);
+}
+function gAenderung(){
+  const alt=pick([20,40,50,60,80,100,120,150,200,250,400]),p=pick([5,10,12,15,20,25,30,40,50,60,75,-5,-10,-15,-20,-25,-30,-40,-50]);
+  const neu=alt*(1+p/100);
+  const sgn=x=>(x>0?'+':x<0?MINUS:'')+fmtNum(Math.abs(+x.toFixed(2)))+' %';
+  const tx=`Der Preis ändert sich von ${eur(alt)} auf ${eur(neu)}. Um wie viel Prozent hat er sich verändert?`;
+  const wr=[(neu-alt)/neu*100,-p,100+p,Math.abs(p)].map(sgn);
+  wr.push(sgn(p*2));
+  return Q('prozent2',qp(tx),sgn(p),wr,
+    'Änderung in Prozent = (neu − alt) ÷ alt · 100. Der Grundwert ist immer der <b>alte</b> Wert (Vorsicht: 115 % bedeutet +15 %).',
+    `(${fmtNum(neu)} − ${fmtNum(alt)}) : ${fmtNum(alt)} = ${fmtNum((neu-alt)/alt)} → <b>${sgn(p)}</b>`);
+}
+function gFaktor(){
+  const p=pick([5,8,12,15,20,25,30,35,40]),up=Math.random()<.55;
+  const f=up?1+p/100:1-p/100;
+  const tx=`Ein Wert ${up?'wird um':'sinkt um'} ${p} % ${up?'erhöht':''}. Mit welchem Faktor musst du den alten Wert multiplizieren?`.replace('  ',' ');
+  const wr=[up?1-p/100:1+p/100,p/100,1+p/10,p,up?p/10+0:1-p/10].map(x=>fmtNum(+x.toFixed(4)));
+  return Q('prozent2',qp(tx),fmtNum(+f.toFixed(4)),wr,
+    `Erhöhung um p %: Faktor 1 + p/100. Verminderung um p %: Faktor 1 − p/100. (100 % bleiben ja erhalten.)`,
+    `${up?'100 % + '+p+' %':'100 % − '+p+' %'} = ${up?100+p:100-p} % = <b>${fmtNum(+f.toFixed(4))}</b>`);
+}
+function gHochRunter(){
+  const p=pick([10,20,30,40,50]),X=p*p/100;
+  const tx=`Ein Preis steigt erst um ${p} % und sinkt danach um ${p} %. Wie hat sich der Preis insgesamt gegenüber dem Anfang verändert?`;
+  const sg=x=>(x>0?'+':x<0?MINUS:'')+fmtNum(Math.abs(x))+' %';
+  const wr=['0 %',sg(X),sg(-X/2),sg(-p),sg(-X*2)];
+  return Q('prozent2',qp(tx),sg(-X),wr,
+    'Probiere mit 100 €: erst ×(1+p/100), dann ×(1−p/100). Die zweite Prozentrechnung bezieht sich auf einen <b>neuen</b> Grundwert!',
+    `Faktor: ${fmtNum(1+p/100)} · ${fmtNum(1-p/100)} = ${fmtNum(+((1+p/100)*(1-p/100)).toFixed(4))} → <b>${sg(-X)}</b> (Probe mit 100 €: ${fmtNum(100*(1+p/100))} € → ${fmtNum(100*(1-p*p/10000))} €)`);
+}
+function gWachstum(){
+  const N0=pick([1000,2000,5000,10000]),p=pick([10,20,50]),n=pick([2,3]),up=Math.random()<.65;
+  const f=up?1+p/100:1-p/100,val=N0*Math.pow(f,n);
+  const tx=up?`Ein YouTube-Kanal hat ${fmtNum(N0)} Abonnenten und wächst jeden Monat um ${p} %. Wie viele Abonnenten sind es nach ${n} Monaten?`
+            :`Ein Server hat ${fmtNum(N0)} Spieler und verliert jeden Monat ${p} % seiner Spieler. Wie viele sind es nach ${n} Monaten?`;
+  const wr=[N0*(1+(up?1:-1)*n*p/100),N0*f*n,N0*Math.pow(f,n-1),N0*Math.pow(f,n+1),N0*(up?1-p/100:1+p/100)].map(x=>fmtNum(+x.toFixed(2)));
+  return Q('prozent2',qp(tx),fmtNum(+val.toFixed(2)),wr,
+    'Jeden Monat wird mit dem <b>Wachstumsfaktor</b> multipliziert. Nach n Monaten also: Startwert · Faktor<sup>n</sup>. (Hier kommt die Potenz ins Spiel!)',
+    `${fmtNum(N0)} · ${fmtNum(f)}${sup(n)} = <b>${fmtNum(+val.toFixed(2))}</b>`);
+}
+
+/* ================= Themen ================= */
+const TOPICS=[
+  {id:'zehner',name:'Zehnerpotenzen',gens:[gZehnerAus,gAlsZehner,gZehnerRechnen,gZehnerRechnen]},
+  {id:'berechnen',name:'Potenzen berechnen',gens:[gDezPow,gNegBase,gProdPow,gFracPow,gFracPow,gAlsPotenz,gFalle]},
+  {id:'negativ',name:'Negative Exponenten',gens:[gPosExp,gPosExp,gOhneBruch,gOhneBruch,gKlammerNeg,gSummeNeg,gNegNum]},
+  {id:'gesetze',name:'Potenzgesetze (mal & geteilt)',gens:[gMulSimpl,gMulSimpl,gDivSimpl,gDivSimpl]},
+  {id:'potenzieren',name:'Potenzieren & Klammern mit Hochzahl',gens:[gPotenzieren,gPotenzieren,gPotenzieren]},
+  {id:'klammern',name:'Klammern auflösen & Ausklammern',gens:[gDistrib,gBinom,gAusklammern,gAusklammern]},
+  {id:'bruchterme',name:'Bruchterme kürzen',gens:[gBruchSumme,gBinomKuerzen,gBinomKuerzen]},
+  {id:'wurzeln',name:'Wurzeln & Brüche im Exponenten',gens:[gRatExp,gWurzelPot,gWurzelNum,gRatNum,gWurzelGesetz,gWurzelGesetz,gExpRechnen]},
+  {id:'prozent',name:'Prozent: Grundlagen',gens:[gPW,gPS,gGW,gRabatt,gMwSt]},
+  {id:'prozent2',name:'Prozent: Änderung & Wachstum',gens:[gAenderung,gFaktor,gHochRunter,gWachstum]}
+];
+function makeQuestion(topicId){
+  const t=TOPICS.find(x=>x.id===topicId);
+  for(let i=0;i<80;i++){
+    let q=null;
+    try{q=pick(t.gens)();}catch(e){q=null;}
+    if(q)return q;
+  }
+  throw new Error('Keine Aufgabe für '+topicId);
+}
+/*UI*/
+</script>
+
+<script>
+/* ================= Oberfläche ================= */
+const $=id=>document.getElementById(id);
+const S={sel:new Set(TOPICS.map(t=>t.id)),count:20,exam:false,list:[],i:0,score:0,tries:0,done:false,stats:{},streak:0};
+
+function buildChips(){
+  $('topicChips').innerHTML=TOPICS.map(t=>`<div class="chip ${S.sel.has(t.id)?'on':''}" data-id="${t.id}">${t.name}</div>`).join('');
+  $('topicChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    const id=c.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);buildChips();
+  });
+}
+function show(id){['setup','quiz','result','learnView','lessonView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+  $('tabLesson').classList.toggle('on',id==='lessonView');
+  $('tabQuiz').classList.toggle('on',id==='setup'||id==='quiz'||id==='result');
+  $('tabLearn').classList.toggle('on',id==='learnView');
+  window.scrollTo(0,0);}
+
+$('allOn').onclick=()=>{TOPICS.forEach(t=>S.sel.add(t.id));buildChips();};
+$('allOff').onclick=()=>{S.sel.clear();buildChips();};
+$('countSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  S.count=+b.dataset.n;$('countSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+});
+$('startBtn').onclick=()=>{
+  if(!S.sel.size){alert('Wähle mindestens ein Thema.');return;}
+  S.exam=$('examMode').checked;S.practice=null;start();
+};
+function start(){
+  S.list=[];S.i=0;S.score=0;S.streak=0;S.stats={};
+  if(S.practice){
+    S.exam=false;
+    for(let i=0;i<4;i++){
+      let q=null;
+      for(let t=0;t<80&&!q;t++){try{q=pick(S.practice.gens)();}catch(e){q=null;}}
+      S.list.push(q);
+    }
+  } else {
+    const ids=[...S.sel];
+    for(let i=0;i<S.count;i++)S.list.push(makeQuestion(ids[i%ids.length]));
+    S.list=shuffle(S.list);
+  }
+  S.list.forEach(q=>{S.stats[q.topic]=S.stats[q.topic]||{r:0,t:0};});
+  S.running=true;show('quiz');render();
+}
+function render(){
+  const q=S.list[S.i];S.tries=0;S.done=false;
+  $('qNum').textContent=`Aufgabe ${S.i+1} / ${S.list.length}`;
+  $('qScore').textContent=`Richtig im 1. Versuch: ${S.score}${S.streak>=3?'   |   Serie: '+S.streak:''}`;
+  $('qBar').style.width=(S.i/S.list.length*100)+'%';
+  $('qTopic').textContent=TOPICS.find(t=>t.id===q.topic).name;
+  $('qText').innerHTML=q.q;
+  $('qOpts').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span class="t">${o}</span></button>`).join('');
+  $('qOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  $('qFeed').innerHTML='';
+  $('nextBtn').disabled=true;
+  $('nextBtn').textContent=S.i===S.list.length-1?'Ergebnis':'Weiter';
+  $('hintBtn').classList.toggle('hidden',S.exam);
+}
+function showHint(){
+  if(S.exam)return;
+  const q=S.list[S.i];
+  if(document.getElementById('hintBox'))return;
+  $('qFeed').insertAdjacentHTML('beforeend',`<div class="box hint" id="hintBox"><b>Tipp:</b> ${q.hint}</div>`);
+}
+function choose(i){
+  if(S.done)return;
+  const q=S.list[S.i],btns=$('qOpts').querySelectorAll('.opt');
+  const st=S.stats[q.topic];
+  if(i===q.ans){
+    btns[i].classList.add('good');
+    if(S.tries===0){S.score++;st.r++;S.streak++;}
+    finish(S.tries===0?'ok':'ok2');
+  } else {
+    btns[i].classList.add('bad');btns[i].disabled=true;S.tries++;S.streak=0;
+    if(S.exam||S.tries>=2){
+      btns[q.ans].classList.add('good');finish('no');
+    } else {
+      const old=document.getElementById('tryBox');if(old)old.remove();
+      $('qFeed').insertAdjacentHTML('afterbegin',`<div class="box no" id="tryBox">Nicht ganz. Schau dir den Tipp an und versuch es noch einmal.</div>`);
+      showHint();
+    }
+  }
+}
+function finish(kind){
+  const q=S.list[S.i];S.done=true;
+  S.stats[q.topic].t++;
+  $('qOpts').querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const msg={ok:'<div class="box ok"><b>Richtig!</b></div>',ok2:'<div class="box ok"><b>Richtig, im zweiten Versuch.</b> Zählt nicht als Punkt, aber gut gemacht.</div>',no:'<div class="box no"><b>Leider falsch.</b> Die richtige Antwort ist markiert.</div>'}[kind];
+  $('qFeed').innerHTML=msg+`<div class="box exp"><b>Rechenweg:</b> ${q.explain}</div>`;
+  $('qScore').textContent=`Richtig im 1. Versuch: ${S.score}${S.streak>=3?'   |   Serie: '+S.streak:''}`;
+  $('nextBtn').disabled=false;$('nextBtn').focus();
+}
+$('hintBtn').onclick=showHint;
+$('nextBtn').onclick=()=>{
+  if(!S.done)return;
+  if(S.i>=S.list.length-1){result();return;}
+  S.i++;render();
+};
+$('quitBtn').onclick=()=>{if(confirm('Wirklich abbrechen?')){S.running=false;if(S.practice)openLesson(S.practice.id);else show('setup');}};
+document.addEventListener('keydown',e=>{
+  if($('quiz').classList.contains('hidden'))return;
+  if(e.key>='1'&&e.key<='4'){const b=$('qOpts').querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)choose(+e.key-1);}
+  else if(e.key==='h'||e.key==='H')showHint();
+  else if((e.key==='Enter'||e.key===' ')&&S.done){e.preventDefault();$('nextBtn').click();}
+});
+function result(){
+  S.running=false;show('result');
+  const pct=Math.round(S.score/S.list.length*100);
+  $('rPct').textContent=pct+' %';
+  $('rMsg').textContent=`${S.score} von ${S.list.length} gleich im ersten Versuch richtig. `+(pct>=90?'Stark, so kannst du in die Arbeit gehen.':pct>=70?'Solide. Schau dir die schwächeren Themen noch mal an.':pct>=50?'Geht noch besser: Lies den Lernzettel und mach dann „Nur schwache Themen“.':'Kein Stress: Lernzettel durchgehen und dann die schwachen Themen üben.');
+  S.weak=[];
+  $('rTopics').innerHTML=Object.entries(S.stats).map(([id,s])=>{
+    const p=s.t?Math.round(s.r/s.t*100):0;
+    if(s.t&&p<100)S.weak.push(id);
+    const col=p>=80?'var(--good)':p>=50?'var(--warn)':'var(--bad)';
+    return `<div class="tb"><span>${TOPICS.find(t=>t.id===id).name}</span><span class="b"><i style="width:${p}%;background:${col}"></i></span><span>${s.r}/${s.t}</span></div>`;
+  }).join('');
+  $('weakBtn').classList.toggle('hidden',!S.weak.length||!!S.practice);
+  $('menuBtn').textContent=S.practice?'Zurück zur Lektion':'Zum Menü';
+  $('againBtn').textContent=S.practice?'Nochmal üben':'Nochmal';
+  if(S.practice){
+    saveProg(S.practice.id,S.score);
+    const idx=LESSONS.indexOf(S.practice);
+    $('nextLessonBtn').classList.toggle('hidden',idx>=LESSONS.length-1);
+    if(pct<75)$('rMsg').textContent+=' Lies die Lektion am besten noch einmal und probiere es dann nochmal.';
+  } else $('nextLessonBtn').classList.add('hidden');
+}
+$('againBtn').onclick=start;
+$('weakBtn').onclick=()=>{S.sel=new Set(S.weak);buildChips();start();};
+$('menuBtn').onclick=()=>{if(S.practice)openLesson(S.practice.id);else{buildChips();show('setup');}};
+$('nextLessonBtn').onclick=()=>openLesson(LESSONS[LESSONS.indexOf(S.practice)+1].id);
+$('tabQuiz').onclick=()=>{if(!S.running)S.practice=null;show(S.running?'quiz':'setup');};
+$('tabLesson').onclick=()=>{if(S.running&&!confirm('Die laufende Übung beenden?'))return;S.running=false;renderLessonList();show('lessonView');};
+$('tabLearn').onclick=()=>show('learnView');
+
+/* ================= Lernzettel ================= */
+function learnHTML(){
+  const r=(t,small)=>`<div class="rule">${small?`<small>${small}</small>`:''}${t}</div>`;
+  const a=(x,e)=>x+sup(e);
+  return `
+  <div class="learn">
+   <div class="card"><h3>Potenzen</h3>
+    ${r(`a<sup>n</sup> = a·a·…·a &nbsp;(n Faktoren)`,'Hochzahl = wie oft die Basis mit sich selbst multipliziert wird')}
+    ${r(`a<sup>0</sup> = 1, &nbsp; a<sup>1</sup> = a`)}
+    ${r(`a<sup>−n</sup> = ${frac(1,a('a','n'))}`,'Negativer Exponent: Kehrwert (a ≠ 0)')}
+    ${r(`4<sup>−3</sup> = ${frac(1,'4<sup>3</sup>')} = ${frac(1,64)}`)}
+    ${r(`(−4)<sup>3</sup> = −64 &nbsp;|&nbsp; −4<sup>2</sup> = −16 &nbsp;|&nbsp; (−4)<sup>2</sup> = 16`,'Klammer oder nicht?')}
+   </div>
+   <div class="card"><h3>Potenzgesetze</h3>
+    ${r(`a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup>`,'Gleiche Basis, mal: Exponenten addieren')}
+    ${r(`${frac('a<sup>m</sup>','a<sup>n</sup>')} = a<sup>m−n</sup>`,'Gleiche Basis, geteilt: Exponenten subtrahieren')}
+    ${r(`a<sup>n</sup>·b<sup>n</sup> = (a·b)<sup>n</sup>`,'Gleiche Hochzahl, mal')}
+    ${r(`${frac('a<sup>n</sup>','b<sup>n</sup>')} = ${parF(frac('a','b'),'n')}`,'Gleiche Hochzahl, geteilt')}
+    ${r(`(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup>`,'Potenz einer Potenz: Exponenten multiplizieren')}
+    ${r(`(3x)<sup>2</sup> = 9x<sup>2</sup>`,'Hochzahl gilt für JEDEN Faktor in der Klammer')}
+   </div>
+   <div class="card"><h3>Wurzeln</h3>
+    ${r(`${root('n','a')} = die nichtnegative Zahl, die hoch n genau a ergibt`,'z. B. ³√64 = 4, weil 4³ = 64')}
+    ${r(`a<sup>${frac(1,'n')}</sup> = ${root('n','a')}`,'Nenner = Wurzelexponent')}
+    ${r(`a<sup>${frac('m','n')}</sup> = ${root('n','a<sup>m</sup>')}`,'Zähler = Hochzahl unter der Wurzel')}
+    ${r(`${root('n','a')}·${root('n','b')} = ${root('n','a·b')}`)}
+    ${r(`${frac(root('n','a'),root('n','b'))} = ${root('n',frac('a','b'))}`)}
+    ${r(`${root('m',root('n','a'))} = ${root('m·n','a')}`,'Wurzel aus Wurzel: Indizes multiplizieren')}
+   </div>
+   <div class="card"><h3>Zehnerpotenzen</h3>
+    ${r(`3,2·10<sup>4</sup> = 32 000`,'Positiv: Komma nach rechts')}
+    ${r(`6·10<sup>−2</sup> = 0,06`,'Negativ: Komma nach links')}
+    ${r(`(a·10<sup>m</sup>)·(b·10<sup>n</sup>) = (a·b)·10<sup>m+n</sup>`)}
+    ${r(`(a·10<sup>m</sup>):(b·10<sup>n</sup>) = (a:b)·10<sup>m−n</sup>`)}
+    ${r(`(a·10<sup>m</sup>)<sup>k</sup> = a<sup>k</sup>·10<sup>m·k</sup>`)}
+    <p class="mut" style="margin:.4rem 0 0">Am Ende: Vorfaktor zwischen 1 und 10 schieben (normieren).</p>
+   </div>
+   <div class="card"><h3>Klammern & Binome</h3>
+    ${r(`a·(b + c) = a·b + a·c`)}
+    ${r(`(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>`)}
+    ${r(`(a − b)<sup>2</sup> = a<sup>2</sup> − 2ab + b<sup>2</sup>`)}
+    ${r(`(a + b)(a − b) = a<sup>2</sup> − b<sup>2</sup>`)}
+    ${r(`(a + b)<sup>3</sup> = a<sup>3</sup> + 3a<sup>2</sup>b + 3ab<sup>2</sup> + b<sup>3</sup>`)}
+    <p class="mut" style="margin:.4rem 0 0">Ausklammern: ggT der Zahlen + kleinste Hochzahl je Buchstabe.</p>
+   </div>
+   <div class="card"><h3>Prozent</h3>
+    ${r(`Prozentwert W = G · ${frac('p','100')}`,'G = Grundwert (100 %), p = Prozentsatz')}
+    ${r(`p = ${frac('W','G')}·100 % &nbsp;|&nbsp; G = ${frac('W','p')}·100`)}
+    ${r(`Erhöhung um p %: Faktor <b>1 + ${frac('p','100')}</b><br>Senkung um p %: Faktor <b>1 − ${frac('p','100')}</b>`)}
+    ${r(`Änderung = ${frac('neu − alt','alt')}·100 %`,'Grundwert = der ALTE Wert')}
+    ${r(`Brutto = Netto · 1,19 &nbsp;→&nbsp; Netto = Brutto : 1,19`,'MwSt 19 %: Zurückrechnen durch den Faktor teilen, nicht 19 % abziehen')}
+    ${r(`Wachstum n-mal: Start · Faktor<sup>n</sup>`)}
+   </div>
+  </div>
+  <div class="card" style="margin-top:1rem"><h3>Typische Fehler</h3>
+   <ul class="warn">
+    <li><span class="no">✗</span> (a + b)² = a² + b² &nbsp; → <span class="yes">✓</span> a² + 2ab + b²</li>
+    <li><span class="no">✗</span> 2·3² = 6² = 36 &nbsp; → <span class="yes">✓</span> 2·9 = 18 (erst potenzieren)</li>
+    <li><span class="no">✗</span> a<sup>m</sup>·a<sup>n</sup> = a<sup>m·n</sup> &nbsp; → <span class="yes">✓</span> a<sup>m+n</sup></li>
+    <li><span class="no">✗</span> (a<sup>m</sup>)<sup>n</sup> = a<sup>m+n</sup> &nbsp; → <span class="yes">✓</span> a<sup>m·n</sup></li>
+    <li><span class="no">✗</span> a<sup>−2</sup> = −a<sup>2</sup> &nbsp; → <span class="yes">✓</span> 1/a<sup>2</sup></li>
+    <li><span class="no">✗</span> 2<sup>3</sup>·3<sup>2</sup> = 6<sup>5</sup> &nbsp; → <span class="yes">✓</span> Basen verschieden UND Hochzahlen verschieden: nicht zusammenfassbar, einzeln ausrechnen (8·9 = 72)</li>
+    <li><span class="no">✗</span> Erst +20 %, dann −20 % = 0 % &nbsp; → <span class="yes">✓</span> 1,2·0,8 = 0,96 → −4 %</li>
+    <li><span class="no">✗</span> Brutto 119 €, 19 % abziehen = 96,39 € &nbsp; → <span class="yes">✓</span> 119 € : 1,19 = 100 €</li>
+   </ul>
+  </div>`;
+}
+$('learnView').innerHTML=learnHTML();
+
+/* ================= Lektionen: erst verstehen, dann üben ================= */
+const think=(q,a)=>`<details class="think"><summary>🤔 Überleg erst selbst: ${q}</summary><div>${a}</div></details>`;
+const ex=(t,b)=>`<div class="ex"><b>Beispiel: ${t}</b><div>${b}</div></div>`;
+const rl=t=>`<div class="rule">${t}</div>`;
+const merke=t=>`<div class="box hint"><b>Merke:</b> ${t}</div>`;
+const falle=t=>`<div class="box no"><b>Falle:</b> ${t}</div>`;
+const fr12=(a,b)=>frac(a,b);
+
+const LESSONS=[
+ {id:'l1',title:'Was ist eine Potenz?',gens:[gDezPow,gNegBase,gFalle,gAlsPotenz,gFracPow],html:`
+  <p>Eine <b>Potenz</b> ist eine Abkürzung für „immer wieder mal“:</p>
+  ${rl('2·2·2·2 = 2<sup>4</sup>')}
+  <p>Die untere Zahl heißt <b>Basis</b> (das, was multipliziert wird). Die kleine obere Zahl heißt <b>Exponent</b> oder Hochzahl (sie sagt, <b>wie oft</b>).</p>
+  ${think('Was ist 5<sup>3</sup>? Und was ist es nicht?','5<sup>3</sup> = 5·5·5 = <b>125</b>. Es ist <b>nicht</b> 5·3 = 15!')}
+  ${ex('Ausrechnen','4<sup>3</sup> = 4·4·4 = 64<br>(−4)<sup>3</sup> = (−4)·(−4)·(−4) = <b>−64</b> (drei Minus → negativ)<br>(−4)<sup>2</sup> = <b>16</b> (zwei Minus → positiv)')}
+  <p>Bei <b>Kommazahlen</b> rechnest du erst ohne Komma und zählst dann die Nachkommastellen:</p>
+  ${ex('0,2<sup>3</sup>','2·2·2 = 8. 0,2 hat 1 Nachkommastelle, ·3 → 3 Stellen: <b>0,008</b>')}
+  <p>Bei <b>Brüchen</b> wird Zähler <u>und</u> Nenner hoch genommen:</p>
+  ${ex('Bruch hoch 3',`${parF(frac(2,3),3)} = ${frac('2<sup>3</sup>','3<sup>3</sup>')} = ${frac(8,27)}`)}
+  <p>Zwei Sonderfälle:</p>
+  ${rl('a<sup>1</sup> = a &nbsp;&nbsp; a<sup>0</sup> = 1')}
+  ${think('Warum ist 5<sup>0</sup> = 1?','Muster: 5<sup>3</sup> = 125, 5<sup>2</sup> = 25 (÷5), 5<sup>1</sup> = 5 (÷5), 5<sup>0</sup> = 5 ÷ 5 = <b>1</b>.')}
+  ${falle('−3<sup>2</sup> = −9 (erst potenzieren, dann das Minus), aber (−3)<sup>2</sup> = 9. Schau immer, ob eine Klammer um das Minus steht!')}
+  ${merke('Hochzahl = wie oft die Basis mit sich selbst multipliziert wird – nicht mal die Hochzahl rechnen!')}`},
+
+ {id:'l2',title:'Negative Exponenten',gens:[gNegNum,gPosExp,gOhneBruch,gKlammerNeg,gSummeNeg],html:`
+  <p>Schau dir dieses Muster an – jede Zeile ist die vorherige geteilt durch 10:</p>
+  <div class="ex" style="font-size:1.15rem">10<sup>3</sup> = 1000<br>10<sup>2</sup> = 100<br>10<sup>1</sup> = 10<br>10<sup>0</sup> = 1<br>10<sup>−1</sup> = ?</div>
+  ${think('Wie geht es weiter bei 10<sup>−1</sup>, 10<sup>−2</sup>?',`Wieder durch 10: 10<sup>−1</sup> = ${frac(1,10)} = 0,1 &nbsp; 10<sup>−2</sup> = ${frac(1,100)} = 0,01`)}
+  ${rl(`a<sup>−n</sup> = ${frac(1,'a<sup>n</sup>')}`)}
+  <p>Ein negativer Exponent macht die Zahl <b>nicht negativ</b>. Er bedeutet: <b>Kehrwert</b>.</p>
+  ${ex('Zahlen',`4<sup>−3</sup> = ${frac(1,'4<sup>3</sup>')} = ${frac(1,64)}<br>${parF(frac(2,3),'−2')} = ${parF(frac(3,2),2)} = ${frac(9,4)} &nbsp;(Bruch: Kehrwert!)`)}
+  <p><b>Über den Bruchstrich wandern:</b> Ein Faktor kann über den Bruchstrich springen – dabei wechselt das Vorzeichen des Exponenten.</p>
+  ${ex('Mit Buchstaben',`2x<sup>−2</sup> = ${frac(2,'x<sup>2</sup>')} &nbsp;(die 2 hat keine Hochzahl und bleibt oben!)<br>${frac('a<sup>2</sup>','x<sup>3</sup>')} = a<sup>2</sup>·x<sup>−3</sup><br>${frac(7,'10<sup>3</sup>')} = 7·10<sup>−3</sup>`)}
+  ${think(`Schreibe ${frac(1,'a<sup>3</sup>b<sup>4</sup>')} ohne Bruch.`,'Beide Faktoren aus dem Nenner bekommen ein Minus: <b>a<sup>−3</sup>·b<sup>−4</sup></b>')}
+  ${falle(`Bei einer Klammer gilt die Hochzahl für alles: (5b)<sup>−3</sup> = ${frac(1,'(5b)<sup>3</sup>')} = ${frac(1,'125b<sup>3</sup>')}. Und (x+y)<sup>−2</sup> = ${frac(1,'(x+y)<sup>2</sup>')} – <u>nicht</u> 1/(x²+y²)!`)}
+  ${merke('Negativer Exponent → Kehrwert. Im Nenner ↔ negativer Exponent im Zähler.')}`},
+
+ {id:'l3',title:'Potenzen mal und geteilt (gleiche Basis)',gens:[gMulSimpl,gDivSimpl],html:`
+  ${think('Schreib 2<sup>3</sup>·2<sup>4</sup> aus. Wie viele Zweien multiplizierst du insgesamt?','(2·2·2)·(2·2·2·2) = sieben Zweien = <b>2<sup>7</sup></b>. Also 3 + 4 = 7.')}
+  ${rl('a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup>')}
+  <p>Mal-Rechnen mit gleicher Basis: Exponenten <b>addieren</b>. Die Basis bleibt gleich!</p>
+  ${think(`Was passiert bei ${frac('2<sup>5</sup>','2<sup>2</sup>')}? Tipp: kürzen!`,`${frac('2·2·2·2·2','2·2')}: zwei Zweien kürzen sich weg, es bleiben drei: <b>2<sup>3</sup></b>. Also 5 − 2 = 3.`)}
+  ${rl(`${frac('a<sup>m</sup>','a<sup>n</sup>')} = a<sup>m−n</sup>`)}
+  <p>Bei Aufgaben mit Zahlen <b>und</b> Buchstaben gehst du so vor:</p>
+  <ol><li>Zahlen für sich rechnen</li><li>Jeden Buchstaben einzeln: Exponenten addieren (mal) bzw. oben minus unten (geteilt)</li><li>Kommt Exponent 0 heraus: Der Buchstabe verschwindet (a<sup>0</sup> = 1)</li></ol>
+  ${ex('Mal','5a<sup>2</sup>·b<sup>−3</sup>·b<sup>4</sup>·2a<sup>−3</sup><br>Zahlen: 5·2 = 10 &nbsp;|&nbsp; a: 2 + (−3) = −1 &nbsp;|&nbsp; b: −3 + 4 = 1<br>→ <b>10a<sup>−1</sup>b</b>')}
+  ${ex('Geteilt',`${frac('12a<sup>2</sup>b<sup>2</sup>','4ab<sup>2</sup>')}<br>Zahlen: 12 : 4 = 3 &nbsp;|&nbsp; a: 2 − 1 = 1 &nbsp;|&nbsp; b: 2 − 2 = 0 (weg!)<br>→ <b>3a</b>`)}
+  ${falle('Das gilt nur bei <b>gleicher Basis</b>: 2<sup>3</sup>·3<sup>2</sup> kannst du nicht zu einer Potenz zusammenfassen (= 8·9 = 72). Und beim Malnehmen wird addiert, nicht multipliziert (a²·a³ = a⁵, nicht a⁶).')}
+  ${merke('Mal → Exponenten plus. Geteilt → Exponenten minus (oben minus unten). Vorsicht bei Minus-Exponenten: in Klammern setzen!')}`},
+
+ {id:'l4',title:'Potenzieren & Klammern mit Hochzahl',gens:[gPotenzieren,gPotenzieren,gProdPow],html:`
+  ${think('Was ist (3x)<sup>2</sup>?','(3x)·(3x) = 3·3·x·x = <b>9x<sup>2</sup></b>. Die 3 wird auch quadriert!')}
+  ${rl('(a·b)<sup>n</sup> = a<sup>n</sup>·b<sup>n</sup>')}
+  ${think('Was ist (a<sup>3</sup>)<sup>2</sup>?','a<sup>3</sup>·a<sup>3</sup> = a<sup>6</sup>. Also 3·2 = 6: <b>Hochzahlen multiplizieren</b>.')}
+  ${rl('(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup>')}
+  <p>Und rückwärts, bei verschiedenen Basen mit <b>gleicher Hochzahl</b>:</p>
+  ${rl(`a<sup>n</sup>·b<sup>n</sup> = (a·b)<sup>n</sup> &nbsp;&nbsp; ${frac('a<sup>n</sup>','b<sup>n</sup>')} = ${parF(frac('a','b'),'n')}`)}
+  ${ex('Verschiedene Aufgaben','(3x)<sup>3</sup>·(2y)<sup>3</sup> = 27x<sup>3</sup>·8y<sup>3</sup> = <b>216x<sup>3</sup>y<sup>3</sup></b><br>((3x)<sup>3</sup>)<sup>2</sup> = (3x)<sup>6</sup> = <b>729x<sup>6</sup></b><br>'+`${frac('(15a<sup>2</sup>)<sup>5</sup>','(5a)<sup>5</sup>')} = ${parF(frac('15a<sup>2</sup>','5a'),5)} = (3a)<sup>5</sup> = <b>243a<sup>5</sup></b>`)}
+  ${ex('Mit Vorzeichen','(12a<sup>6</sup>) : (−3a<sup>3</sup>) = <b>−4a<sup>3</sup></b> (Zahlen: 12 : (−3) = −4, Exponenten: 6 − 3)')}
+  ${merke('Drei Gesetze auf einen Blick: <b>Mal → plus</b> (gleiche Basis), <b>Geteilt → minus</b>, <b>Potenz hoch Potenz → mal</b>. Schau immer erst: Was für eine Rechnung ist das?')}`},
+
+ {id:'l5',title:'Zehnerpotenzen',gens:[gZehnerAus,gAlsZehner,gZehnerRechnen],html:`
+  <p>Sehr große oder sehr kleine Zahlen schreibt man kurz mit 10er-Potenzen:</p>
+  ${rl('3 200 000 = 3,2·10<sup>6</sup> &nbsp;&nbsp; 0,00045 = 4,5·10<sup>−4</sup>')}
+  <p>Die Form ist <b>a·10<sup>n</sup></b> mit 1 ≤ a &lt; 10. Der Exponent sagt, um wie viele Stellen das Komma wandert:</p>
+  <ul><li>Große Zahl → <b>positiver</b> Exponent (Komma nach rechts verschieben, um die Zahl auszuschreiben)</li><li>Kleine Zahl (0,…) → <b>negativer</b> Exponent (Komma nach links)</li></ul>
+  ${think('Schreib 8 250 000 als Zehnerpotenz.','Das Komma muss 6 Stellen nach links, bis nur noch eine Ziffer davor steht: <b>8,25·10<sup>6</sup></b>')}
+  <p><b>Rechnen:</b> Vorfaktoren und Zehnerpotenzen getrennt behandeln.</p>
+  ${ex('Mal','(3·10<sup>5</sup>)·(3·10<sup>6</sup>) = (3·3)·10<sup>5+6</sup> = <b>9·10<sup>11</sup></b>')}
+  ${ex('Geteilt','7·10<sup>6</sup> : (2·10<sup>4</sup>) = (7:2)·10<sup>6−4</sup> = <b>3,5·10<sup>2</sup></b>')}
+  ${ex('Hoch','(6·10<sup>3</sup>)<sup>2</sup> = 36·10<sup>6</sup> – aber 36 ist größer als 10, also schieben: <b>3,6·10<sup>7</sup></b>')}
+  ${merke('Am Ende immer prüfen: Liegt der Vorfaktor zwischen 1 und 10? Wenn nicht, Komma schieben und den Exponenten anpassen.')}`},
+
+ {id:'l6',title:'Klammern auflösen & Ausklammern',gens:[gDistrib,gBinom,gAusklammern],html:`
+  <p><b>1) Verteilen:</b> Jeder Summand in der Klammer wird mit dem Faktor davor multipliziert.</p>
+  ${ex('Verteilen','x<sup>4</sup>·(x<sup>2</sup> + x<sup>3</sup>) = x<sup>4</sup>·x<sup>2</sup> + x<sup>4</sup>·x<sup>3</sup> = <b>x<sup>6</sup> + x<sup>7</sup></b><br>2a<sup>3</sup>·(a<sup>2</sup> − a<sup>4</sup>) = <b>2a<sup>5</sup> − 2a<sup>7</sup></b>')}
+  <p><b>2) Klammer mit Hochzahl:</b> (x + y)<sup>2</sup> heißt: (x+y)·(x+y) – jeder mit jedem.</p>
+  ${think('Rechne (x + y)·(x + y) aus.','x·x + x·y + y·x + y·y = x² + 2xy + y² – das mittlere Glied <b>2xy</b> gibt es wirklich!')}
+  ${rl('(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>')}
+  ${rl('(a + b)<sup>3</sup> = a<sup>3</sup> + 3a<sup>2</sup>b + 3ab<sup>2</sup> + b<sup>3</sup>')}
+  <p>Bei Minus in der Klammer wechseln die Vorzeichen: (a − b)<sup>2</sup> = a² − 2ab + b².</p>
+  <p><b>3) Ausklammern</b> ist das Umgekehrte: Was haben alle Summanden gemeinsam?</p>
+  <ol><li>Größte Zahl suchen, die in alle Zahlen passt (ggT)</li><li>Bei jedem Buchstaben die <b>kleinste</b> Hochzahl nehmen</li><li>Das vor die Klammer; in die Klammer kommt der Rest (jeden Summanden durch den Faktor teilen)</li><li>Probe: Klammer wieder ausmultiplizieren</li></ol>
+  ${ex('Ausklammern','16x²y⁴ + 32x³yz − 40x⁵y³z²<br>ggT von 16, 32, 40 = <b>8</b> &nbsp;|&nbsp; x: kleinste Hochzahl 2 &nbsp;|&nbsp; y: kleinste Hochzahl 1<br>= <b>8x²y·(2y³ + 4xz − 5x³y²z²)</b>')}
+  ${falle('(a + b)² ist <u>nicht</u> a² + b²! Und beim Ausklammern nichts vergessen: Wenn ein ganzer Summand ausgeklammert wird, bleibt <b>1</b> in der Klammer.')}`},
+
+ {id:'l7',title:'Bruchterme kürzen',gens:[gBruchSumme,gBinomKuerzen],html:`
+  ${falle(`Aus <b>Summen</b> darf man nicht kürzen, nur aus <b>Faktoren</b>! ${frac('a + b','a')} ist <u>nicht</u> b, sondern 1 + ${frac('b','a')}.`)}
+  <p><b>Fall 1: Summe im Zähler, ein einzelner Faktor im Nenner.</b> Du teilst jeden Summanden einzeln.</p>
+  ${ex('Summanden einzeln teilen',`${frac('ax<sup>8</sup> + bx<sup>10</sup>','x<sup>3</sup>')} = ${frac('ax<sup>8</sup>','x<sup>3</sup>')} + ${frac('bx<sup>10</sup>','x<sup>3</sup>')} = <b>ax<sup>5</sup> + bx<sup>7</sup></b>`)}
+  <p><b>Fall 2: Zähler faktorisieren.</b> Dann steht oben ein Produkt, und du kannst kürzen. Oft hilft eine <b>binomische Formel</b>:</p>
+  ${rl('a² − b² = (a + b)(a − b) &nbsp;&nbsp; a² ± 2ab + b² = (a ± b)²')}
+  ${think(`Schreibe 64a² − 1 als Produkt. (Tipp: 64a² = (8a)²)`,'(8a)² − 1² = <b>(8a + 1)(8a − 1)</b>')}
+  ${ex('3. Binom',`${frac('64a² − 1','8a + 1')} = ${frac('(8a + 1)(8a − 1)','8a + 1')} = <b>8a − 1</b>`)}
+  ${ex('Quadrat in der Klammer-Potenz',`${frac('(a² + 6a + 9)<sup>y</sup>','(a + 3)<sup>y</sup>')} = ${frac('((a+3)²)<sup>y</sup>','(a+3)<sup>y</sup>')} = ${frac('(a+3)<sup>2y</sup>','(a+3)<sup>y</sup>')} = <b>(a + 3)<sup>y</sup></b>`)}
+  ${merke('Erst schauen: Kann ich oben oder unten als Produkt schreiben (ausklammern / binomische Formel)? Erst dann kürzen.')}`},
+
+ {id:'l8',title:'Wurzeln & Wurzelgesetze',gens:[gWurzelNum,gWurzelGesetz],html:`
+  <p>Die Wurzel ist die <b>Umkehrung</b> der Potenz:</p>
+  ${rl(`${root(3,64)} = 4, weil 4<sup>3</sup> = 64`)}
+  <p>Die <b>n-te Wurzel</b> aus a ist die (nichtnegative) Zahl, die man n-mal mit sich selbst multiplizieren muss, um a zu erhalten. Bei der Quadratwurzel schreibt man die 2 nicht hin.</p>
+  ${think(`Was ist ${root(4,81)}?`,'Welche Zahl hoch 4 gibt 81? 3·3·3·3 = 81 → <b>3</b>')}
+  <p>Drei <b>Wurzelgesetze</b> (alle mit nichtnegativen Zahlen):</p>
+  ${rl(`${root('n','a')}·${root('n','b')} = ${root('n','a·b')}`)}
+  ${rl(`${frac(root('n','a'),root('n','b'))} = ${root('n',frac('a','b'))}`)}
+  ${rl(`${root('m',root('n','a'))} = ${root('m·n','a')}`)}
+  ${ex('Anwenden',`${frac(root(2,27),root(2,3))} = ${root(2,'27:3')} = ${root(2,9)} = <b>3</b><br>${root(3,4)}·${root(3,2)} = ${root(3,8)} = <b>2</b><br>${root(3,root(2,64))} = ${root(6,64)} = <b>2</b>`)}
+  ${ex('Mit Buchstaben',`√(2a)·√(4,5a) = √(9a²) = <b>3a</b> (a·a = a²)`)}
+  ${falle('√(a + b) ist <u>nicht</u> √a + √b! Die Wurzelgesetze gelten nur für Mal und Geteilt.')}`},
+
+ {id:'l9',title:'Brüche im Exponenten',gens:[gRatExp,gWurzelPot,gRatNum,gExpRechnen],html:`
+  ${think(`Was ergibt x<sup>${frac(1,2)}</sup>·x<sup>${frac(1,2)}</sup>? (Exponenten addieren!)`,'x<sup>1/2 + 1/2</sup> = x<sup>1</sup> = x. Was mit sich selbst mal genommen x ergibt, ist die Wurzel: also <b>x<sup>1/2</sup> = √x</b>.')}
+  ${rl(`a<sup>${frac(1,'n')}</sup> = ${root('n','a')} &nbsp;&nbsp; a<sup>${frac('m','n')}</sup> = ${root('n','a<sup>m</sup>')}`)}
+  <p>Der <b>Nenner</b> wird zur Wurzel, der <b>Zähler</b> bleibt als Hochzahl. Ein Minus im Exponenten heißt wie immer: Kehrwert.</p>
+  ${ex('Umschreiben',`x<sup>${frac(2,3)}</sup> = ${root(3,'x<sup>2</sup>')}<br>a<sup>${frac(1,2)}</sup>·b<sup>${frac(1,3)}</sup> = ${root(2,'a')}·${root(3,'b')}<br>x<sup>${MINUS}${frac(2,3)}</sup> = ${frac(1,root(3,'x<sup>2</sup>'))}`)}
+  ${ex('Ausrechnen',`64<sup>${frac(1,3)}</sup> = ${root(3,64)} = <b>4</b><br>8<sup>${frac(2,3)}</sup> = (${root(3,8)})<sup>2</sup> = 2<sup>2</sup> = <b>4</b> &nbsp;(erst Wurzel, dann hoch – das ist leichter!)<br>27<sup>${MINUS}${frac(2,3)}</sup> = ${frac(1,'(∛27)<sup>2</sup>')} = ${frac(1,9)}`)}
+  <p>Alle Potenzgesetze gelten weiter, du musst nur <b>Brüche</b> richtig rechnen:</p>
+  ${ex('Gesetze mit Brüchen',`4<sup>${frac(1,2)}</sup>·4<sup>${MINUS}${frac(2,3)}</sup> = 4<sup>${frac(1,2)}${MINUS}${frac(2,3)}</sup> = 4<sup>${frac(3,6)}${MINUS}${frac(4,6)}</sup> = <b>4<sup>${MINUS}${frac(1,6)}</sup></b> (erst gleichnamig machen!)<br>(x<sup>${frac(5,8)}</sup>)<sup>0,4</sup> = x<sup>${frac(5,8)}·${frac(2,5)}</sup> = <b>x<sup>${frac(1,4)}</sup></b> (0,4 = 2/5, Hochzahlen mal)`)}
+  ${falle('Brüche addierst du nicht mit „Zähler plus Zähler, Nenner plus Nenner“! 1/2 + 1/3 ist 5/6 – nicht 2/5.')}`},
+
+ {id:'l10',title:'Prozent: Grundlagen',gens:[gPW,gPS,gGW,gRabatt,gMwSt],html:`
+  <p><b>Prozent</b> heißt „Hundertstel“: 15 % = ${frac(15,100)} = 0,15. Es gibt drei Größen:</p>
+  <ul><li><b>Grundwert G</b>: das Ganze (entspricht 100 %)</li><li><b>Prozentsatz p</b>: der Anteil in %</li><li><b>Prozentwert W</b>: der Teil vom Ganzen</li></ul>
+  ${think('Was sind 10 % von 80 €?','80 € : 10 = <b>8 €</b>. (10 % = ein Zehntel)')}
+  ${rl(`W = G·${frac('p',100)} &nbsp;&nbsp; p = ${frac('W','G')}·100 % &nbsp;&nbsp; G = ${frac('W','p')}·100`)}
+  <p>Du musst keine Formel auswendig wissen, wenn du den <b>Dreisatz-Gedanken</b> nutzt: p % entsprechen W → 1 % entspricht W : p → 100 % entsprechen (W : p)·100.</p>
+  ${ex('Prozentwert','Ein Spiel kostet 60 €, 15 % Rabatt. Rabatt: 60 € · 0,15 = <b>9 €</b>. Neuer Preis: 60 € − 9 € = <b>51 €</b>.')}
+  ${ex('Prozentsatz',`Von 25 Schülern fehlen 5. ${frac(5,25)} = 0,2 = <b>20 %</b>.`)}
+  ${ex('Grundwert','15 % von einem Betrag sind 12 €. 1 % = 12 € : 15 = 0,80 €. 100 % = <b>80 €</b>.')}
+  <p><b>Mehrwertsteuer</b> (19 %) wird auf den Nettopreis aufgeschlagen: Brutto = Netto · 1,19.</p>
+  ${falle('Vom Bruttopreis die 19 % abziehen ist <b>falsch</b> (die 19 % beziehen sich auf den Nettopreis!). Richtig zurückrechnen: Netto = Brutto : 1,19. Beispiel: 119 € : 1,19 = 100 €.')}
+  ${merke('Frage dich immer zuerst: Was ist das Ganze (100 %)? Das ist der Grundwert.')}`},
+
+ {id:'l11',title:'Prozent: Änderung & Wachstum',gens:[gAenderung,gFaktor,gHochRunter,gWachstum],html:`
+  <p>Mit dem <b>Wachstumsfaktor</b> rechnest du schnell:</p>
+  ${rl(`+ p %: Faktor <b>1 + ${frac('p',100)}</b> &nbsp;&nbsp; − p %: Faktor <b>1 − ${frac('p',100)}</b>`)}
+  ${ex('Faktoren','+ 15 % → 100 % + 15 % = 115 % → <b>1,15</b><br>− 8 % → 100 % − 8 % = 92 % → <b>0,92</b>')}
+  <p><b>Prozentuale Änderung</b> ausrechnen:</p>
+  ${rl(`Änderung = ${frac('neu − alt','alt')}·100 %`)}
+  ${ex('Preisänderung',`80 € → 92 €: ${frac('92 − 80','80')} = ${frac(12,80)} = 0,15 → <b>+15 %</b>. Der Grundwert ist immer der <b>alte</b> Wert!`)}
+  ${think('Ein Preis steigt um 20 % und sinkt dann um 20 %. Ist er wieder am Anfang?','Nein! 1,2 · 0,8 = 0,96 → <b>−4 %</b>. Die zweiten 20 % beziehen sich auf den neuen, höheren Preis. Probe mit 100 €: 120 € → 96 €.')}
+  <p><b>Mehrfaches Wachstum</b> ist eine Potenz: Jedes Mal wird mit dem Faktor multipliziert.</p>
+  ${rl('Endwert = Start · Faktor<sup>n</sup>')}
+  ${ex('Kanal wächst','1000 Abonnenten, jeden Monat + 10 %, nach 3 Monaten: 1000 · 1,1<sup>3</sup> = 1000 · 1,331 = <b>1331</b>')}
+  ${falle('Nicht linear rechnen! 3 · 10 % = 30 % → 1300 wäre falsch, weil jedes Mal vom neuen Wert gerechnet wird.')}
+  ${merke('Prozentpunkte ≠ Prozent: Von 20 % auf 25 % sind es +5 Prozentpunkte, aber +25 % (denn 5 : 20 = 0,25).')}`}
+];
+
+/* Videos von Lehrerschmidt (YouTube) – je Lektion bis zu 3 */
+const VIDEOS={
+ l1:[['Oo7gFQoG16c','Potenzen: Grundlagen, Basis, Exponent'],['at4S6xLfU5o','Potenzen mit negativer Basis']],
+ l2:[['0mZzbYLarGQ','Potenzen mit negativen Exponenten']],
+ l3:[['K9GV9OLIaX0','Potenzen multiplizieren'],['Mo1EDJ3oAX4','Potenzen dividieren']],
+ l4:[['rJVfaCia0Ng','Potenzen potenzieren'],['AmLCv22uxos','Potenzen mit Klammern in der Basis'],['jstkmUnbFqY','Gleiche Basis oder gleicher Exponent']],
+ l5:[['Dl69L3nDjyg','Zehnerpotenzen']],
+ l6:[['X5E2bqby8f0','Ausmultiplizieren / Klammern auflösen'],['N8F9qLsE_98','Terme faktorisieren (ausklammern)'],['HbfGc8Y_VFM','Die binomischen Formeln']],
+ l7:[['UIHUhlhyevI','Bruchterme'],['BIUJy1832F4','3. binomische Formel']],
+ l8:[['dNp3ls4cETM','Wurzeln multiplizieren'],['eHKDDxCcf_E','Wurzeln dividieren']],
+ l9:[['ABifww27SHk','Potenzen und Wurzeln: besondere Exponenten']],
+ l10:[['amSw62SFKDI','Prozentrechnung: das Formeldreieck'],['tsAZSNrwJLE','Dreisatz: Grundwert, Prozentwert, Prozentsatz'],['cTkZPfM3N8c','Mehrwertsteuer schnell berechnen']],
+ l11:[['MbLO-TC18aU','Der Prozentfaktor'],['7qPr-ik4wp8','Rabatt, Preissenkung berechnen'],['affn4KyXXFk','Wachstum und Zerfall']]
+};
+function videoBlock(id){
+  const vs=VIDEOS[id];if(!vs)return '';
+  return `<div class="vid"><div class="vh">🎬 Video dazu von <b>Lehrerschmidt</b> – schau es dir zuerst an, dann lies die Zusammenfassung darunter.</div>
+   <div class="vtabs">${vs.map((v,i)=>`<button class="vt ${i?'':'on'}" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>
+   <div class="vframe" id="vFrame"></div>
+   <a class="vlink" id="vLink" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>`;
+}
+function loadVideo(v,play){
+  const f=$('vFrame');
+  f.innerHTML=play?`<iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&autoplay=1" title="Lehrerschmidt" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+   :`<button class="vplay" style="background-image:url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)" aria-label="Video abspielen"><span>▶</span></button>`;
+  if(!play)f.querySelector('.vplay').onclick=()=>loadVideo(v,true);
+  $('vLink').href='https://www.youtube.com/watch?v='+v;
+  document.querySelectorAll('.vt').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+}
+
+const LS_KEY='mathe-lektionen';
+const prog=()=>{try{return JSON.parse(localStorage.getItem(LS_KEY))||{};}catch(e){return {};}};
+function saveProg(id,sc){const p=prog();p[id]=Math.max(p[id]===undefined?-1:p[id],sc);try{localStorage.setItem(LS_KEY,JSON.stringify(p));}catch(e){}}
+function renderLessonList(){
+  const p=prog();
+  $('lessonView').innerHTML=`
+   <div class="card">
+    <h2>So lernst du</h2>
+    <p class="mut" style="margin:0;line-height:1.7"><b style="color:var(--txt)">1.</b> Lektion lesen – eine nach der anderen, von oben nach unten.<br>
+    <b style="color:var(--txt)">2.</b> Bei den 🤔-Kästen erst selbst überlegen, dann aufklappen.<br>
+    <b style="color:var(--txt)">3.</b> Am Ende der Lektion die Mini-Übung (4 Aufgaben) machen.<br>
+    <b style="color:var(--txt)">4.</b> Wenn alle Lektionen sitzen: Tab „Quiz“ für gemischte Aufgaben.</p>
+   </div>
+   <div class="card"><h2>Lektionen</h2><div class="lessons">`+LESSONS.map((l,i)=>`
+    <button class="les ${p[l.id]!==undefined?'done':''}" data-id="${l.id}"><span class="n">Lektion ${i+1}</span>${l.title}<span class="st">${p[l.id]!==undefined?'✔ Übung gemacht: '+p[l.id]+'/4':'noch offen'}</span></button>`).join('')+`</div></div>`;
+  $('lessonView').querySelectorAll('.les').forEach(b=>b.onclick=()=>openLesson(b.dataset.id));
+}
+function openLesson(id){
+  const i=LESSONS.findIndex(l=>l.id===id),l=LESSONS[i];
+  $('lessonView').innerHTML=`
+   <div class="card lesson">
+    <div class="top"><span>Lektion ${i+1} von ${LESSONS.length}</span><button class="btn sec sm" id="lBack">Alle Lektionen</button></div>
+    <h2 style="margin-top:.6rem">${l.title}</h2>
+    ${videoBlock(id)}
+    <h3 style="margin-top:1.2rem">Kurz zusammengefasst</h3>
+    ${l.html}
+    <div class="row"><button class="btn" id="lPractice">Mini-Übung starten (4 Aufgaben)</button></div>
+    <div class="lnav">
+     ${i>0?`<button class="btn sec sm" id="lPrev">← ${LESSONS[i-1].title}</button>`:'<span></span>'}
+     ${i<LESSONS.length-1?`<button class="btn sec sm" id="lNext">${LESSONS[i+1].title} →</button>`:'<span></span>'}
+    </div>
+   </div>`;
+  if(VIDEOS[id]){loadVideo(VIDEOS[id][0][0],false);document.querySelectorAll('.vt').forEach(b=>b.onclick=()=>loadVideo(b.dataset.v,false));}
+  $('lBack').onclick=()=>{renderLessonList();show('lessonView');};
+  $('lPractice').onclick=()=>{S.practice=l;start();};
+  if($('lPrev'))$('lPrev').onclick=()=>openLesson(LESSONS[i-1].id);
+  if($('lNext'))$('lNext').onclick=()=>openLesson(LESSONS[i+1].id);
+  show('lessonView');
+}
+buildChips();renderLessonList();show('lessonView');
+</script>
+</body>
+</html>
